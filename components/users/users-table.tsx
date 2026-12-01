@@ -39,7 +39,7 @@ import { formatDate, getInitials, humanizeSlug } from "@/lib/format"
 import { getRoleClasses } from "@/lib/roles"
 import { usePagination } from "@/hooks/use-pagination"
 
-const COLUMNS = 7
+const COLUMNS = 6
 /** Select can't hold "" as an item value, so "every role" uses a sentinel. */
 const ALL_ROLES = "all"
 
@@ -140,7 +140,6 @@ export function UsersTable() {
             <TableHead className={tableHeadClassName}>Username</TableHead>
             <TableHead className={tableHeadClassName}>Email</TableHead>
             <TableHead className={tableHeadClassName}>Role</TableHead>
-            <TableHead className={tableHeadClassName}>Operators</TableHead>
             <TableHead className={tableHeadClassName}>Date joined</TableHead>
             <TableHead className={cn(tableHeadClassName, "w-24 text-center")}>
               Actions
@@ -199,6 +198,27 @@ export function UsersTable() {
                           Locked
                         </span>
                       ) : null}
+                      {user.operators?.length ? (
+                        <span className="text-xs leading-snug text-muted-foreground">
+                          {user.operators.length}{" "}
+                          {user.operators.length === 1
+                            ? "operator"
+                            : "operators"}
+                          :{" "}
+                          {user.operators.map((operator, index) => (
+                            <span key={operator.operator_id}>
+                              {index > 0 ? ", " : ""}
+                              <span
+                                className={
+                                  operator.active ? undefined : "line-through"
+                                }
+                              >
+                                {operator.full_name}
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      ) : null}
                     </span>
                   </span>
                 </TableCell>
@@ -216,39 +236,6 @@ export function UsersTable() {
                       )
                     )}
                   </span>
-                </TableCell>
-                <TableCell className="px-4">
-                  {user.operators?.length ? (
-                    <ul className="grid gap-1">
-                      {user.operators.map((operator) => (
-                        <li
-                          key={operator.operator_id}
-                          className="whitespace-nowrap text-sm leading-tight"
-                        >
-                          <span
-                            className={
-                              operator.active
-                                ? "font-medium text-foreground"
-                                : "text-muted-foreground line-through"
-                            }
-                          >
-                            {operator.full_name}
-                          </span>
-                          <span className="text-muted-foreground">
-                            {" "}
-                            @{operator.username}
-                          </span>
-                          {!operator.active ? (
-                            <span className="ml-1 text-xs text-muted-foreground">
-                              (disabled)
-                            </span>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  )}
                 </TableCell>
                 <TableCell className="px-4">
                   {formatDate(user.created_at)}
