@@ -1,15 +1,7 @@
 import { axiosInstance } from "@/lib/axios"
+import type { UserOperator } from "@/lib/types"
 
-export interface Operator {
-  operator_id: string
-  user_id: string
-  username: string
-  full_name: string
-  active: boolean
-  must_change_pin: boolean
-  last_used_at: string | null
-  created_at: string
-}
+export type Operator = UserOperator
 
 export interface OperatorWithPin extends Operator {
   pin: string

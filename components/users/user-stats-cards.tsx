@@ -30,11 +30,19 @@ export function UserStatsCards() {
 
   const cards = useMemo(
     () =>
-      Object.entries(stats.data?.by_role ?? {}).map(([slug, count]) => ({
-        slug,
-        label: roleLabels.get(slug) ?? humanizeSlug(slug),
-        count,
-      })),
+      Object.entries(stats.data?.by_role ?? {}).map(([slug, count]) => {
+        const operatorCount = stats.data?.operators_by_role?.[slug] ?? 0
+        return {
+          slug,
+          label: roleLabels.get(slug) ?? humanizeSlug(slug),
+          count,
+          labelText: `${count === 1 ? "account" : "accounts"}${
+            operatorCount
+              ? ` · ${operatorCount} ${operatorCount === 1 ? "operator" : "operators"}`
+              : ""
+          }`,
+        }
+      }),
     [stats.data, roleLabels]
   )
 
@@ -83,7 +91,7 @@ export function UserStatsCards() {
           title={card.label}
           role={card.slug}
           text={String(card.count)}
-          label={card.count === 1 ? "account" : "accounts"}
+          label={card.labelText}
         />
       ))}
     </div>

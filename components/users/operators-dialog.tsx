@@ -23,6 +23,7 @@ import {
   resetOperatorPin,
   updateOperator,
 } from "@/lib/api/operators"
+import { usersQueryKey } from "@/lib/api/users"
 import type { AuthUser } from "@/lib/types"
 
 const labelClassName =
@@ -62,6 +63,8 @@ export function OperatorsDialog({
     void queryClient.invalidateQueries({
       queryKey: operatorsQueryKey(user.user_id),
     })
+    // The accounts table and role cards show operator names/counts.
+    void queryClient.invalidateQueries({ queryKey: usersQueryKey })
   }
 
   const create = useMutation({

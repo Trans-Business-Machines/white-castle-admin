@@ -1,5 +1,16 @@
 import type { RoleName } from "@/lib/roles"
 
+export interface UserOperator {
+  operator_id: string
+  user_id: string
+  username: string
+  full_name: string
+  active: boolean
+  must_change_pin: boolean
+  last_used_at: string | null
+  created_at: string
+}
+
 export interface AuthUser {
   user_id: string
   username: string
@@ -19,6 +30,8 @@ export interface AuthUser {
   /** ISO timestamp the lock lifts; null when the account isn't locked. */
   locked_until: string | null
   is_locked: boolean
+  /** Named people attached to this shared account. */
+  operators?: UserOperator[]
   created_at: string
   updated_at: string
 }
@@ -407,6 +420,8 @@ export interface UserStats {
   active_users: number
   inactive_users: number
   by_role: Record<string, number>
+  operators_by_role?: Record<string, number>
+  total_operators?: number
 }
 
 export interface UnitsOccupancyStats {
