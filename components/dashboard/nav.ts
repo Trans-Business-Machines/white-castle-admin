@@ -1,5 +1,6 @@
 import {
   Bed,
+  BookOpen,
   Calendars,
   ChartColumnBig,
   NotebookPen,
@@ -103,6 +104,12 @@ export const dashboardNav: NavItem[] = [
     href: "/audits",
     icon: ScrollText,
     anyPermission: ["audit:view", "reports:audit"],
+  },
+  {
+    title: "User Guide",
+    description: "How each screen and workflow works",
+    href: "/guide",
+    icon: BookOpen,
   },
 ]
 
