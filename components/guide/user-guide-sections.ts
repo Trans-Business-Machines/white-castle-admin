@@ -680,6 +680,7 @@ export const SECTIONS: GuideSection[] = [
           "**Module wildcards** such as `bookings:*` cover every action in that module.",
           "**`system:full`** is the top-level permission held by Super Admin.",
           "**Built-in roles** are labelled; custom roles behave the same way to the API.",
+          "**Delete role:** custom roles that are not assigned to anyone can be deleted with the trash button. Reassign any users first.",
           "Permission changes take effect when the user next signs in or refreshes their session.",
         ],
       },

@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { KeyRound, Plus } from "lucide-react"
+import { KeyRound, Plus, Trash2 } from "lucide-react"
 import { RoleBadge } from "@/components/role-badge"
 import { CreateRoleDialog } from "@/components/users/create-role-dialog"
+import { DeleteRoleDialog } from "@/components/users/delete-role-dialog"
 import { RolePermissionsDialog } from "@/components/users/role-permissions-dialog"
 import { Button } from "@/components/ui/button"
 import {
@@ -34,11 +35,13 @@ export function RolesTable() {
   const { user } = useAuth()
   const [search, setSearch] = useState("")
   const [editing, setEditing] = useState<Role | null>(null)
+  const [deleting, setDeleting] = useState<Role | null>(null)
 
   const roles = useQuery({ queryKey: rolesQueryKey, queryFn: fetchRoles })
 
   const canManage = hasPermission(user?.permissions, "roles:manage")
   const canCreate = hasPermission(user?.permissions, "roles:create")
+  const canDelete = hasPermission(user?.permissions, "roles:delete")
 
   const visibleRoles = useMemo(() => {
     const list = roles.data ?? []
@@ -123,16 +126,30 @@ export function RolesTable() {
                   {formatDate(role.created_at)}
                 </TableCell>
                 <TableCell className="px-4">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="rounded-full"
-                    disabled={!canManage}
-                    onClick={() => setEditing(role)}
-                  >
-                    Edit permissions
-                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="rounded-full"
+                      disabled={!canManage}
+                      onClick={() => setEditing(role)}
+                    >
+                      Edit permissions
+                    </Button>
+                    {canDelete && !role.is_system_default ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Delete ${role.label}`}
+                        className="rounded-full text-muted-foreground hover:text-destructive"
+                        onClick={() => setDeleting(role)}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </div>
                 </TableCell>
               </TableRow>
             ))
@@ -145,6 +162,13 @@ export function RolesTable() {
         open={Boolean(editing)}
         onOpenChange={(open) => {
           if (!open) setEditing(null)
+        }}
+      />
+      <DeleteRoleDialog
+        role={deleting}
+        open={Boolean(deleting)}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null)
         }}
       />
     </div>
