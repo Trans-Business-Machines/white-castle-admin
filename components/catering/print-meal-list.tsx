@@ -171,9 +171,7 @@ export function PrintMealList({
                   </td>
                 </tr>
               ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t border-slate-400 bg-slate-50 font-semibold">
+              <tr className="break-inside-avoid border-t border-slate-400 bg-slate-50 font-semibold">
                 <td colSpan={3} className="px-2 py-2">
                   Total on this sheet
                 </td>
@@ -182,7 +180,7 @@ export function PrintMealList({
                   {rows.length} booking{rows.length === 1 ? "" : "s"}
                 </td>
               </tr>
-            </tfoot>
+            </tbody>
           </table>
         </>
       )}
