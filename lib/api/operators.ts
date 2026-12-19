@@ -49,3 +49,10 @@ export async function resetOperatorPin(operatorId: string) {
   )
   return response.data
 }
+
+/** DELETE /auth/operators/{id} → permanently removes the operator login. */
+export async function deleteOperator(operatorId: string) {
+  await axiosInstance.delete(
+    `/auth/operators/${encodeURIComponent(operatorId)}`
+  )
+}

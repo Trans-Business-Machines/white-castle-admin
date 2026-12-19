@@ -88,6 +88,16 @@ export async function deleteGuest(guestId: string) {
   await axiosInstance.delete(`/guests/${encodeURIComponent(guestId)}`)
 }
 
+/** DELETE /guests/{id}/id-document → removes the guest's uploaded ID scans. */
+export async function removeGuestIdDocument(guestId: string) {
+  const response = await axiosInstance.delete<{
+    message: string
+    guest_id: string
+    removed: number
+  }>(`/guests/${encodeURIComponent(guestId)}/id-document`)
+  return response.data
+}
+
 /** Marks a failure that happened after the guest itself was saved. */
 export class IdDocumentUploadError extends Error {
   constructor(public readonly cause: unknown) {

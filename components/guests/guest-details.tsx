@@ -18,6 +18,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   SquarePen,
+  Trash2,
 } from "lucide-react"
 import { FilePreviewDialog } from "@/components/file-preview-dialog"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -45,6 +46,7 @@ import {
   guestDocumentQueryKey,
   guestQueryKey,
   guestsQueryKey,
+  removeGuestIdDocument,
 } from "@/lib/api/guests"
 import { getUrlFileId } from "@/lib/download"
 import {
@@ -112,7 +114,13 @@ function DetailItem({
  * `GET /guests/documents/{file_id}` trades it for a signed storage URL,
  * which is what the dialog shows.
  */
-function IdDocumentLinks({ guest }: { guest: Guest }) {
+function IdDocumentLinks({
+  guest,
+  onRemove,
+}: {
+  guest: Guest
+  onRemove?: () => void
+}) {
   const label = getIdDocumentLabel(guest.id_type)
   const fileIds = (guest.id_documents ?? [])
     .map(getUrlFileId)
@@ -121,7 +129,7 @@ function IdDocumentLinks({ guest }: { guest: Guest }) {
   if (fileIds.length === 0) return "Not uploaded"
 
   return (
-    <span className="flex flex-wrap gap-x-4 gap-y-1">
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
       {fileIds.map((fileId, index) => {
         const suffix = fileIds.length > 1 ? ` ${index + 1}` : ""
         return (
@@ -147,6 +155,19 @@ function IdDocumentLinks({ guest }: { guest: Guest }) {
           />
         )
       })}
+      {onRemove ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onRemove}
+          aria-label={`Remove ${guest.full_name}'s ID document`}
+          className="-my-1 h-7 rounded-full px-2.5 text-xs text-muted-foreground hover:text-destructive"
+        >
+          <Trash2 aria-hidden="true" className="size-3.5" />
+          Remove
+        </Button>
+      ) : null}
     </span>
   )
 }
@@ -218,6 +239,10 @@ function GuestDetails({ guestId }: { guestId: string }) {
     "approve" | "dismiss" | null
   >(null)
   const [recommendError, setRecommendError] = useState<string | null>(null)
+  const [removeDocumentOpen, setRemoveDocumentOpen] = useState(false)
+  const [removeDocumentError, setRemoveDocumentError] = useState<string | null>(
+    null
+  )
   const queryClient = useQueryClient()
   const { user } = useAuth()
   const canViewPii = hasPermission(user?.permissions, "guests:pii:view")
@@ -226,6 +251,10 @@ function GuestDetails({ guestId }: { guestId: string }) {
   const canRecommend = hasPermission(
     user?.permissions,
     "guests:blacklist:recommend"
+  )
+  const canManageDocuments = hasPermission(
+    user?.permissions,
+    "guests:documents:upload"
   )
 
   const query = useQuery({
@@ -253,6 +282,25 @@ function GuestDetails({ guestId }: { guestId: string }) {
     onError: (error) => {
       setRecommendError(
         getApiErrorMessage(error, "We couldn't update this recommendation.")
+      )
+    },
+  })
+
+  const removeDocument = useMutation({
+    mutationFn: () => removeGuestIdDocument(guestId),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: guestQueryKey(guestId) }),
+        queryClient.invalidateQueries({ queryKey: guestsQueryKey }),
+      ])
+      setRevealed(null)
+      setRemoveDocumentOpen(false)
+      setRemoveDocumentError(null)
+      toast.success("ID document removed.")
+    },
+    onError: (error) => {
+      setRemoveDocumentError(
+        getApiErrorMessage(error, "We couldn't remove the ID document.")
       )
     },
   })
@@ -591,7 +639,19 @@ function GuestDetails({ guestId }: { guestId: string }) {
               <DetailItem
                 icon={FileImage}
                 label={getIdDocumentLabel(guest.id_type)}
-                value={<IdDocumentLinks guest={guest} />}
+                value={
+                  <IdDocumentLinks
+                    guest={guest}
+                    onRemove={
+                      canManageDocuments
+                        ? () => {
+                            setRemoveDocumentError(null)
+                            setRemoveDocumentOpen(true)
+                          }
+                        : undefined
+                    }
+                  />
+                }
               />
               <DetailItem
                 icon={Globe}
@@ -688,6 +748,26 @@ function GuestDetails({ guestId }: { guestId: string }) {
         onConfirm={() =>
           recommendDecision && recommendation.mutate(recommendDecision)
         }
+      />
+
+      <ConfirmDialog
+        open={removeDocumentOpen}
+        onOpenChange={(next) => {
+          if (!next && !removeDocument.isPending) {
+            setRemoveDocumentOpen(false)
+            setRemoveDocumentError(null)
+          }
+        }}
+        title={`Remove ${guest.full_name}'s ID document?`}
+        description={`This permanently deletes the uploaded ${getIdDocumentLabel(
+          guest.id_type
+        ).toLowerCase()} for ${guest.full_name}. The guest profile and booking history stay. This can't be undone.`}
+        confirmLabel="Remove document"
+        pendingLabel="Removing"
+        destructive
+        isPending={removeDocument.isPending}
+        error={removeDocumentError}
+        onConfirm={() => removeDocument.mutate()}
       />
     </div>
   )

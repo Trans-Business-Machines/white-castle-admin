@@ -2,9 +2,10 @@
 
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { KeyRound, Loader, Power, PowerOff, UserPlus } from "lucide-react"
+import { KeyRound, Loader, Power, PowerOff, Trash2, UserPlus } from "lucide-react"
 import toast from "react-hot-toast"
 
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -18,13 +19,14 @@ import { Label } from "@/components/ui/label"
 import { getApiErrorMessage } from "@/lib/api/errors"
 import {
   createOperator,
+  deleteOperator,
   fetchOperators,
   operatorsQueryKey,
   resetOperatorPin,
   updateOperator,
 } from "@/lib/api/operators"
 import { usersQueryKey } from "@/lib/api/users"
-import type { AuthUser } from "@/lib/types"
+import type { AuthUser, UserOperator } from "@/lib/types"
 
 const labelClassName =
   "font-heading text-xs font-semibold tracking-wide text-iron uppercase"
@@ -58,6 +60,8 @@ export function OperatorsDialog({
   const [issued, setIssued] = useState<{ name: string; pin: string } | null>(
     null
   )
+  const [deleting, setDeleting] = useState<UserOperator | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   function refresh() {
     void queryClient.invalidateQueries({
@@ -112,10 +116,35 @@ export function OperatorsDialog({
       setError(getApiErrorMessage(err, "We couldn't update that operator.")),
   })
 
-  const busy = create.isPending || reset.isPending || toggle.isPending
+  const remove = useMutation({
+    mutationFn: (operator: UserOperator) => deleteOperator(operator.operator_id),
+    onSuccess: (_, operator) => {
+      refresh()
+      setDeleting(null)
+      setDeleteError(null)
+      toast.success(`${operator.full_name} was removed from this account.`)
+    },
+    onError: (err) =>
+      setDeleteError(
+        getApiErrorMessage(err, "We couldn't delete that operator.")
+      ),
+  })
+
+  const busy =
+    create.isPending || reset.isPending || toggle.isPending || remove.isPending
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && remove.isPending) return
+        if (!next) {
+          setDeleting(null)
+          setDeleteError(null)
+        }
+        onOpenChange(next)
+      }}
+    >
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
@@ -284,6 +313,21 @@ export function OperatorsDialog({
                         )}
                         {operator.active ? "Disable" : "Enable"}
                       </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={busy}
+                        aria-label={`Delete ${operator.full_name}`}
+                        title="Delete operator"
+                        onClick={() => {
+                          setDeleteError(null)
+                          setDeleting(operator)
+                        }}
+                        className="rounded-full text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
                     </div>
                   </li>
                 ))}
@@ -292,6 +336,33 @@ export function OperatorsDialog({
           </div>
         </div>
       </DialogContent>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => {
+          if (remove.isPending) return
+          if (!open) {
+            setDeleting(null)
+            setDeleteError(null)
+          }
+        }}
+        title={
+          deleting ? `Delete ${deleting.full_name}?` : "Delete this operator?"
+        }
+        description={
+          deleting
+            ? `@${deleting.username} will be permanently removed from ${user.full_name}'s account and can no longer sign in as an operator. Disable instead if they may return.`
+            : ""
+        }
+        confirmLabel="Delete operator"
+        pendingLabel="Deleting"
+        destructive
+        isPending={remove.isPending}
+        error={deleteError}
+        onConfirm={() => {
+          if (deleting) remove.mutate(deleting)
+        }}
+      />
     </Dialog>
   )
 }

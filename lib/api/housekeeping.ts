@@ -56,3 +56,15 @@ export async function uploadHousekeepingPhoto(taskId: string, file: File) {
   }>(`/motel/housekeeping/${encodeURIComponent(taskId)}/photos`, body)
   return response.data
 }
+
+/** DELETE /motel/housekeeping/{id} → removes the task and its photos. */
+export async function deleteHousekeepingTask(taskId: string) {
+  await axiosInstance.delete(`/motel/housekeeping/${encodeURIComponent(taskId)}`)
+}
+
+/** DELETE /motel/housekeeping/{id}/photos/{fileId} → removes one photo. */
+export async function deleteHousekeepingPhoto(taskId: string, fileId: string) {
+  await axiosInstance.delete(
+    `/motel/housekeeping/${encodeURIComponent(taskId)}/photos/${encodeURIComponent(fileId)}`
+  )
+}

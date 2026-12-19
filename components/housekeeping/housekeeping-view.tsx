@@ -12,14 +12,19 @@ import {
   Play,
   RefreshCw,
   Sparkles,
+  Trash2,
+  X,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { getApiErrorMessage } from "@/lib/api/errors"
 import {
   completeHousekeepingTask,
+  deleteHousekeepingPhoto,
+  deleteHousekeepingTask,
   fetchHousekeepingStats,
   fetchHousekeepingTasks,
   housekeepingQueryKey,
@@ -100,6 +105,12 @@ function TaskCard({ task }: { task: HousekeepingTask }) {
   const canStart = hasPermission(user?.permissions, "housekeeping:start")
   const canComplete = hasPermission(user?.permissions, "housekeeping:complete")
   const canAddPhoto = hasPermission(user?.permissions, "housekeeping:photos")
+  const canDelete = hasPermission(user?.permissions, "housekeeping:delete")
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [photoToDelete, setPhotoToDelete] = useState<string | null>(null)
+  const [photoError, setPhotoError] = useState<string | null>(null)
+  const photoIds = task.photo_ids ?? []
 
   const invalidate = () =>
     Promise.all([
@@ -142,7 +153,39 @@ function TaskCard({ task }: { task: HousekeepingTask }) {
       toast.error(getApiErrorMessage(error, "Couldn't upload the photo.")),
   })
 
-  const busy = start.isPending || complete.isPending || photo.isPending
+  const removeTask = useMutation({
+    mutationFn: () => deleteHousekeepingTask(task.task_id),
+    onSuccess: async () => {
+      await invalidate()
+      toast.success(`Cleaning task for room ${task.room_number} deleted.`)
+      setDeleteOpen(false)
+      setDeleteError(null)
+    },
+    onError: (error) =>
+      setDeleteError(
+        getApiErrorMessage(error, "Couldn't delete this cleaning task.")
+      ),
+  })
+
+  const removePhoto = useMutation({
+    mutationFn: (fileId: string) =>
+      deleteHousekeepingPhoto(task.task_id, fileId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: housekeepingQueryKey })
+      toast.success("Photo removed.")
+      setPhotoToDelete(null)
+      setPhotoError(null)
+    },
+    onError: (error) =>
+      setPhotoError(getApiErrorMessage(error, "Couldn't remove this photo.")),
+  })
+
+  const busy =
+    start.isPending ||
+    complete.isPending ||
+    photo.isPending ||
+    removeTask.isPending ||
+    removePhoto.isPending
 
   return (
     <Card className="gap-3 p-4">
@@ -188,22 +231,36 @@ function TaskCard({ task }: { task: HousekeepingTask }) {
 
       {task.photos.length > 0 ? (
         <div className="flex flex-wrap gap-2">
-          {task.photos.slice(0, 6).map((url) => (
-            <a
-              key={url}
-              href={url}
-              target="_blank"
-              rel="noreferrer"
-              className="block"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={url}
-                alt={`Room ${task.room_number} cleaning photo`}
-                className="size-16 rounded-md object-cover ring-1 ring-border"
-              />
-            </a>
-          ))}
+          {task.photos.slice(0, 6).map((url, index) => {
+            const fileId = photoIds[index]
+            return (
+              <div key={url} className="relative">
+                <a href={url} target="_blank" rel="noreferrer" className="block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={`Room ${task.room_number} cleaning photo`}
+                    className="size-16 rounded-md object-cover ring-1 ring-border"
+                  />
+                </a>
+                {canDelete && fileId ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-label={`Remove photo from room ${task.room_number}`}
+                    title="Remove photo"
+                    onClick={() => {
+                      setPhotoError(null)
+                      setPhotoToDelete(fileId)
+                    }}
+                    className="absolute -top-1.5 -right-1.5 inline-flex size-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm hover:border-destructive/40 hover:text-destructive disabled:opacity-50"
+                  >
+                    <X aria-hidden="true" className="size-3" />
+                  </button>
+                ) : null}
+              </div>
+            )
+          })}
           {task.photos.length > 6 ? (
             <span className="self-end text-xs text-muted-foreground">
               +{task.photos.length - 6} more
@@ -264,6 +321,26 @@ function TaskCard({ task }: { task: HousekeepingTask }) {
             Add photo
           </Button>
         ) : null}
+        {canDelete ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => {
+              setDeleteError(null)
+              setDeleteOpen(true)
+            }}
+            className="ml-auto rounded-full text-muted-foreground hover:text-destructive"
+          >
+            {removeTask.isPending ? (
+              <Loader aria-hidden="true" className="animate-spin" />
+            ) : (
+              <Trash2 aria-hidden="true" />
+            )}
+            Delete
+          </Button>
+        ) : null}
         {canAddPhoto ? (
           <input
             ref={fileInput}
@@ -278,6 +355,50 @@ function TaskCard({ task }: { task: HousekeepingTask }) {
           />
         ) : null}
       </div>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={(open) => {
+          if (removeTask.isPending) return
+          setDeleteOpen(open)
+          if (!open) setDeleteError(null)
+        }}
+        title={`Delete cleaning task for room ${task.room_number}?`}
+        description={`This permanently removes this ${humanizeSlug(task.status)} task${
+          task.photos.length > 0
+            ? ` and its ${task.photos.length} ${
+                task.photos.length === 1 ? "photo" : "photos"
+              }`
+            : ""
+        }. This can't be undone.`}
+        confirmLabel="Delete task"
+        pendingLabel="Deleting"
+        destructive
+        isPending={removeTask.isPending}
+        error={deleteError}
+        onConfirm={() => removeTask.mutate()}
+      />
+
+      <ConfirmDialog
+        open={Boolean(photoToDelete)}
+        onOpenChange={(open) => {
+          if (removePhoto.isPending) return
+          if (!open) {
+            setPhotoToDelete(null)
+            setPhotoError(null)
+          }
+        }}
+        title={`Remove photo from room ${task.room_number}?`}
+        description="This permanently deletes the photo from this cleaning task. This can't be undone."
+        confirmLabel="Remove photo"
+        pendingLabel="Removing"
+        destructive
+        isPending={removePhoto.isPending}
+        error={photoError}
+        onConfirm={() => {
+          if (photoToDelete) removePhoto.mutate(photoToDelete)
+        }}
+      />
     </Card>
   )
 }

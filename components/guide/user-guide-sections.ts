@@ -351,6 +351,7 @@ export const SECTIONS: GuideSection[] = [
           "**Add Guest** creates a profile with contact details and identification.",
           "**View guest** opens the profile, contact details, booking history and lifetime spend.",
           "**Update** edits the guest's details where your role allows it.",
+          "**Remove** next to an uploaded ID document deletes the scan while keeping the guest profile.",
           "**Reveal contact details** lets authorised staff unmask protected contact fields; the reveal is recorded in the audit log.",
           "**Recommend blacklist** asks a manager to review a guest. A manager can **Approve blacklist** or **Dismiss recommendation**.",
           "**Blacklist guest** blocks new bookings and records the reason.",
@@ -390,13 +391,14 @@ export const SECTIONS: GuideSection[] = [
           "Choose **Start cleaning** on a pending task so other staff know the room is being serviced.",
           "Choose **Mark clean** when finished. The room returns to **available** unless another open issue keeps it out of service.",
           "Use **Add photo** to attach a cleaning or condition photo to the task.",
+          "With delete permission, use the **×** on a photo to remove it, or **Delete** to remove the task and all its photos.",
         ],
       },
       {
         type: "bullets",
         items: [
           "Priority levels are **urgent**, **high**, **normal** and **low**.",
-          "Photos open in a new tab and stay on the cleaning record.",
+          "Photos open in a new tab. Deleting a task also deletes its photos.",
           "Completing a task refreshes the rooms and bookings views so availability stays current.",
         ],
       },
@@ -633,6 +635,7 @@ export const SECTIONS: GuideSection[] = [
           "Enter the operator's **full name** and **username**. Leave **PIN** blank to generate one, or set a 4–8 digit PIN.",
           "Create the operator and hand over the PIN in person. The operator must choose a new PIN at first sign-in.",
           "Use **Reset PIN** or **Disable** / **Enable** on an operator when needed.",
+          "Choose the trash button to **Delete** an operator permanently; disable them instead if they may return.",
         ],
       },
       {
@@ -640,6 +643,7 @@ export const SECTIONS: GuideSection[] = [
         items: [
           "Operators appear under the account name in the accounts table and are counted on the role card.",
           "The operator signs in with the shared account email and password, then the operator username and PIN.",
+          "Deleting an operator removes their sign-in only; the shared account and its history stay.",
           "Super Admin accounts cannot have operators.",
           "Only users with `users:update` can manage another account's operators.",
         ],

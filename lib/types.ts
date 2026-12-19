@@ -799,6 +799,8 @@ export interface HousekeepingTask {
   created_at: string
   updated_at: string
   photos: string[]
+  /** File ids matching `photos`, in the same order. */
+  photo_ids: string[]
 }
 
 export interface HousekeepingStats {
