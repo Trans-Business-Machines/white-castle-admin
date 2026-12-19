@@ -49,12 +49,18 @@ const COLUMNS = 7
 export function BbListTable({
   date,
   meal,
+  mealPlan,
+  onMealPlanChange,
+  search,
+  onSearchChange,
 }: {
   date: string
   meal: MealService
+  mealPlan: string
+  onMealPlanChange: (value: string) => void
+  search: string
+  onSearchChange: (value: string) => void
 }) {
-  const [search, setSearch] = useState("")
-  const [mealPlan, setMealPlan] = useState("all")
   const list = useBbList(date)
 
   const rows = useMemo(
@@ -80,12 +86,12 @@ export function BbListTable({
   }
 
   function handleSearchChange(value: string) {
-    setSearch(value)
+    onSearchChange(value)
     setPage(1)
   }
 
   function handleMealPlanChange(value: string) {
-    setMealPlan(value)
+    onMealPlanChange(value)
     setPage(1)
   }
 

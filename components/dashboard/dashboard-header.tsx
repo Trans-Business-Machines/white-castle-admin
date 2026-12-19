@@ -17,7 +17,7 @@ function DashboardHeader() {
     pathname === "/units" || pathname.startsWith("/units/")
 
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background px-4 py-3 md:px-8 md:py-4">
+    <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background px-4 py-3 md:px-8 md:py-4 print:hidden">
       <SidebarTrigger className="-ml-1 md:hidden" />
 
       <div className="min-w-0 flex-1">

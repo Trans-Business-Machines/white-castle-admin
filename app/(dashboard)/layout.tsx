@@ -13,9 +13,9 @@ export default function DashboardLayout({ children }: PropsWithChildren) {
           only lasts until the next reload; nothing is persisted. */}
       <SidebarProvider defaultOpen>
         <AppSidebar />
-        <SidebarInset className="min-w-0 bg-porcelain">
+        <SidebarInset className="min-w-0 bg-porcelain print:min-h-0 print:bg-white">
           <DashboardHeader />
-          <div className="flex-1 px-4 py-6 md:px-8">
+          <div className="flex-1 px-4 py-6 md:px-8 print:p-0">
             <RequireRouteAccess>{children}</RequireRouteAccess>
           </div>
         </SidebarInset>

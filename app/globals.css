@@ -46,7 +46,7 @@
   --princeton-orange: #ff8200;
   --blueberry: #9e45b1;
   --tertiary: #0891b2;
-  --neutral: #0F172A;
+  --neutral: #0f172a;
   --brand-navy: #14345c;
   --brand-azure: #16659f;
   --brand-teal: #1799b8;
@@ -143,7 +143,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --radius-5xl: calc(var(--radius) * 2.8);
-  --radius-6xl: calc(var(--radius) * 3.0);
+  --radius-6xl: calc(var(--radius) * 3);
 }
 
 @layer base {
@@ -162,5 +162,32 @@
 
   html {
     @apply font-sans;
+  }
+}
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  [data-slot="sidebar"],
+  [data-slot="sidebar-trigger"] {
+    display: none !important;
+  }
+
+  [data-slot="sidebar-wrapper"] {
+    display: block !important;
+    min-height: 0 !important;
   }
 }
