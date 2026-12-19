@@ -13,6 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { useLogout } from "@/hooks/use-logout"
 import { getInitials, humanizeSlug } from "@/lib/format"
@@ -29,6 +30,7 @@ function SidebarUser({
   labelClassName?: string
 }) {
   const { user } = useAuth()
+  const { setOpenMobile } = useSidebar()
   const { isLoggingOut, logout } = useLogout()
   const [open, setOpen] = useState(false)
 
@@ -82,7 +84,10 @@ function SidebarUser({
           <Link
             href="/profile"
             className={menuItemClassName}
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              setOpen(false)
+              setOpenMobile(false)
+            }}
           >
             <UserRound aria-hidden="true" />
             Profile

@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu } from "lucide-react"
@@ -46,7 +47,7 @@ const collapsedButtonClassName =
 
 function AppSidebar() {
   const pathname = usePathname()
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, setOpenMobile } = useSidebar()
   const { user } = useAuth()
   // Shares its query with the /requests table, so approving or rejecting a
   // request drops the count here without a second fetch.
@@ -64,6 +65,16 @@ function AppSidebar() {
   const showSettings = canSeeNavItem(settingsNav, user?.permissions)
   const settingsActive =
     pathname === settingsNav.href || pathname.startsWith(`${settingsNav.href}/`)
+
+  // The mobile sidebar is an overlay Sheet. Close it whenever navigation
+  // lands on another path, including links outside the main nav list.
+  useEffect(() => {
+    setOpenMobile(false)
+  }, [pathname, setOpenMobile])
+
+  function closeMobileNav() {
+    setOpenMobile(false)
+  }
 
   return (
     <Sidebar collapsible="icon" className="border-none">
@@ -85,6 +96,7 @@ function AppSidebar() {
             </button>
             <Link
               href={getHomeNavItem(user?.permissions).href}
+              onClick={closeMobileNav}
               className={cn(
                 "overflow-hidden font-heading text-lg font-bold tracking-[0.12em] whitespace-nowrap uppercase",
                 labelClassName
@@ -124,7 +136,7 @@ function AppSidebar() {
                           collapsedButtonClassName
                         )}
                       >
-                        <Link href={item.href}>
+                        <Link href={item.href} onClick={closeMobileNav}>
                           <item.icon aria-hidden="true" />
                           <span className={labelClassName}>{item.title}</span>
                         </Link>
@@ -165,7 +177,7 @@ function AppSidebar() {
                     collapsedButtonClassName
                   )}
                 >
-                  <Link href={settingsNav.href}>
+                  <Link href={settingsNav.href} onClick={closeMobileNav}>
                     <settingsNav.icon aria-hidden="true" />
                     <span className={labelClassName}>{settingsNav.title}</span>
                   </Link>
