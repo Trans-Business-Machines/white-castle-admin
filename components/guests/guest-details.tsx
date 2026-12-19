@@ -85,19 +85,19 @@ function DetailItem({
   mono?: boolean
 }) {
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex min-w-0 items-start gap-3">
       {Icon ? (
         <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-azure/10 text-brand-navy dark:bg-brand-azure/20 dark:text-sky-200">
           <Icon aria-hidden className="size-4" />
         </span>
       ) : null}
-      <div className="grid min-w-0 gap-0.5">
+      <div className="grid min-w-0 grid-cols-1 gap-0.5">
         <dt className="font-ibm-plex text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {label}
         </dt>
         <dd
           className={cn(
-            "wrap-break-words text-base font-medium text-foreground",
+            "min-w-0 text-base font-medium text-foreground [overflow-wrap:anywhere]",
             mono && "font-mono"
           )}
         >
@@ -190,7 +190,11 @@ function BackToGuests() {
 
 function GuestDetailsSkeleton() {
   return (
-    <div className="grid gap-6" aria-busy="true" aria-label="Loading guest">
+    <div
+      className="grid min-w-0 grid-cols-1 gap-6"
+      aria-busy="true"
+      aria-label="Loading guest"
+    >
       <BackToGuests />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -205,13 +209,13 @@ function GuestDetailsSkeleton() {
           <Skeleton className="h-11 w-36 rounded-md" />
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
         {Array.from({ length: 2 }, (_, card) => (
           <Card key={card} className="border-iron/30 shadow-md">
             <CardHeader>
               <Skeleton className="h-6 w-28 rounded" />
             </CardHeader>
-            <CardContent className="grid gap-5">
+            <CardContent className="grid min-w-0 gap-5">
               {Array.from({ length: 3 }, (_, row) => (
                 <div key={row} className="flex items-start gap-3">
                   <Skeleton className="size-8 rounded-md" />
@@ -310,7 +314,7 @@ function GuestDetails({ guestId }: { guestId: string }) {
   if (query.isError) {
     const notFound = getApiErrorStatus(query.error) === 404
     return (
-      <div className="grid gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-6">
         <BackToGuests />
         <Card className="border-iron/30 shadow-md">
           <CardHeader>
@@ -370,12 +374,12 @@ function GuestDetails({ guestId }: { guestId: string }) {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 grid-cols-1 gap-6">
       <BackToGuests />
 
       {/* Identity row with the update / blacklist CTAs */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
           <span
             aria-hidden="true"
             className={cn(
@@ -387,7 +391,7 @@ function GuestDetails({ guestId }: { guestId: string }) {
           >
             {getInitials(guest.full_name)}
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h2 className="truncate font-heading text-2xl font-bold tracking-tight text-foreground md:text-3xl">
               {guest.full_name}
             </h2>
@@ -561,8 +565,8 @@ function GuestDetails({ guestId }: { guestId: string }) {
         ) : null}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-iron/30 shadow-md">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card className="min-w-0 border-iron/30 shadow-md">
           <CardHeader>
             <CardTitle className="text-lg font-bold">Contact</CardTitle>
             <CardDescription>
@@ -572,7 +576,7 @@ function GuestDetails({ guestId }: { guestId: string }) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <dl className="grid gap-5">
+            <dl className="grid min-w-0 grid-cols-1 gap-5">
               <DetailItem
                 icon={Mail}
                 label="Email"
@@ -610,7 +614,7 @@ function GuestDetails({ guestId }: { guestId: string }) {
           </CardContent>
         </Card>
 
-        <Card className="border-iron/30 shadow-md">
+        <Card className="min-w-0 border-iron/30 shadow-md">
           <CardHeader>
             <CardTitle className="text-lg font-bold">Identity</CardTitle>
             <CardDescription>
@@ -618,7 +622,7 @@ function GuestDetails({ guestId }: { guestId: string }) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <dl className="grid gap-5">
+            <dl className="grid min-w-0 grid-cols-1 gap-5">
               <DetailItem
                 icon={IdCard}
                 label={getIdNumberLabel(guest.id_type)}
@@ -676,7 +680,7 @@ function GuestDetails({ guestId }: { guestId: string }) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <dl className="grid gap-5 sm:grid-cols-3">
+          <dl className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-3">
             <DetailItem
               label="Guest since"
               value={formatTimestamp(guest.created_at)}

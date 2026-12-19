@@ -37,6 +37,14 @@ import { useAuth } from "@/providers/auth-provider"
 
 type UserAction = "enable" | "disable" | "unlock" | "delete"
 
+const displayName = (user: AuthUser) =>
+  user.full_name?.trim() || user.username
+
+const possessiveName = (user: AuthUser) => {
+  const name = displayName(user)
+  return name.endsWith("s") ? `${name}'` : `${name}'s`
+}
+
 const actionCopy: Record<
   UserAction,
   {
@@ -52,41 +60,41 @@ const actionCopy: Record<
   enable: {
     title: "Enable this user?",
     description: (user) =>
-      `${user.full_name} will be able to sign in and use the dashboard again.`,
+      `${displayName(user)} will be able to sign in and use the dashboard again.`,
     confirmLabel: "Enable user",
     pendingLabel: "Enabling",
-    successMessage: (user) => `${user.full_name} can sign in again.`,
+    successMessage: (user) => `${displayName(user)} can sign in again.`,
     failureMessage: "We couldn't enable this user. Try again.",
     destructive: false,
   },
   disable: {
     title: "Disable this user?",
     description: (user) =>
-      `${user.full_name} will be signed out and won't be able to sign in until the account is enabled again. Their records are kept.`,
+      `${displayName(user)} will be signed out and won't be able to sign in until the account is enabled again. Their records are kept.`,
     confirmLabel: "Disable user",
     pendingLabel: "Disabling",
-    successMessage: (user) => `${user.full_name} has been disabled.`,
+    successMessage: (user) => `${displayName(user)} has been disabled.`,
     failureMessage: "We couldn't disable this user. Try again.",
     destructive: false,
   },
   unlock: {
     title: "Unlock this account?",
     description: (user) =>
-      `${user.full_name}'s account was locked after too many failed sign-in attempts. Unlocking lets them try signing in again straight away.`,
+      `${possessiveName(user)} account was locked after too many failed sign-in attempts. Unlocking lets them try signing in again straight away.`,
     confirmLabel: "Unlock account",
     pendingLabel: "Unlocking",
     successMessage: (user) =>
-      `${user.full_name}'s account is unlocked. They can sign in again.`,
+      `${possessiveName(user)} account is unlocked. They can sign in again.`,
     failureMessage: "We couldn't unlock this account. Try again.",
     destructive: false,
   },
   delete: {
     title: "Delete this user?",
     description: (user) =>
-      `This permanently removes ${user.full_name}'s account (${user.username}). This can't be undone. If they might return, disable the account instead.`,
+      `This permanently removes ${possessiveName(user)} account (${user.username}). This can't be undone. If they might return, disable the account instead.`,
     confirmLabel: "Delete user",
     pendingLabel: "Deleting",
-    successMessage: (user) => `${user.full_name}'s account was deleted.`,
+    successMessage: (user) => `${possessiveName(user)} account was deleted.`,
     failureMessage: "We couldn't delete this user. Try again.",
     destructive: true,
   },
@@ -156,7 +164,7 @@ function UserActionsMenu({ user }: { user: AuthUser }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${user.full_name}`}
+            aria-label={`Actions for ${displayName(user)}`}
             className="rounded-full text-muted-foreground hover:text-foreground data-open:bg-muted"
           >
             <EllipsisVertical aria-hidden="true" />

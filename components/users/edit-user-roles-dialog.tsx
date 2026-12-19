@@ -33,6 +33,7 @@ export function EditUserRolesDialog({ user, open, onOpenChange }: Props) {
 
 function EditUserRolesForm({ user, onOpenChange }: Omit<Props, "open">) {
   const queryClient = useQueryClient()
+  const accountLabel = user.full_name?.trim() || user.username
   // The form is mounted fresh each time the dialog opens, so this starts
   // from the account's current roles without an effect.
   const [selected, setSelected] = useState<string[]>(
@@ -49,7 +50,7 @@ function EditUserRolesForm({ user, onOpenChange }: Omit<Props, "open">) {
       updateUser(user.user_id, { roles: roleNames, role: roleNames[0] }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: usersQueryKey })
-      toast.success(`${user.full_name}'s roles were updated.`)
+      toast.success(`Roles updated for ${accountLabel}.`)
       onOpenChange(false)
     },
     onError: (error) => {
@@ -74,7 +75,7 @@ function EditUserRolesForm({ user, onOpenChange }: Omit<Props, "open">) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
-            Edit {user.full_name}&apos;s roles
+            Edit roles for {accountLabel}
           </DialogTitle>
           <DialogDescription>
             Access is the union of every role selected here. Changes take effect
