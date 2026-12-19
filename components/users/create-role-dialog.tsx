@@ -97,7 +97,7 @@ export function CreateRoleDialog({ children, onCreated }: Props) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">Create role</DialogTitle>
           <DialogDescription>

@@ -225,7 +225,7 @@ function EditUnitForm({ unit, onOpenChange }: EditUnitDialogProps) {
 
   return (
     <Dialog open onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="font-heading text-xl font-bold">
             Update room {unit.room_number}
@@ -290,7 +290,7 @@ function EditUnitForm({ unit, onOpenChange }: EditUnitDialogProps) {
               <Button
                 type="submit"
                 disabled={mutation.isPending}
-                className="h-11 flex-1 rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90 focus-visible:ring-brand-azure/30"
+                className="h-11 w-full rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90 focus-visible:ring-brand-azure/30 sm:w-auto"
               >
                 {mutation.isPending ? (
                   <span className="inline-flex items-center gap-2">

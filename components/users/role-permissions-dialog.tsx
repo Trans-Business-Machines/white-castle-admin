@@ -141,7 +141,7 @@ export function RolePermissionsDialog({ role, open, onOpenChange }: Props) {
         onOpenChange(next)
       }}
     >
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             {role?.label ?? "Role"} permissions

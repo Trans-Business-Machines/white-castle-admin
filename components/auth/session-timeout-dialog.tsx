@@ -49,7 +49,7 @@ export function SessionTimeoutDialog({
 
   return (
     <Dialog open onOpenChange={() => {}}>
-      <DialogContent showCloseButton={false} className="max-w-md">
+      <DialogContent showCloseButton={false} className="sm:max-w-md md:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-bold">
             <Timer aria-hidden="true" className="size-5 text-brand-azure" />
@@ -81,7 +81,7 @@ export function SessionTimeoutDialog({
             type="button"
             variant="outline"
             onClick={onLogout}
-            className="h-11 rounded-full px-5"
+            className="h-11 w-full rounded-full px-5 sm:w-auto"
           >
             <LogOut aria-hidden="true" />
             Sign out
@@ -90,7 +90,7 @@ export function SessionTimeoutDialog({
             <Button
               type="button"
               onClick={onStay}
-              className="h-11 rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90"
+              className="h-11 w-full rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90 sm:w-auto"
             >
               Stay signed in
             </Button>

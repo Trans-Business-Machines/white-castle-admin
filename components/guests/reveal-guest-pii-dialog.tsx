@@ -68,10 +68,10 @@ export function RevealGuestPiiDialog({ guest, open, onOpenChange }: Props) {
               <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Email
               </dt>
-              <dd className="flex items-center gap-2 text-base text-foreground">
+              <dd className="flex items-center gap-2 text-base break-all text-foreground">
                 <Mail
                   aria-hidden="true"
-                  className="size-4 text-muted-foreground"
+                  className="size-4 shrink-0 text-muted-foreground"
                 />
                 {query.data.email || "—"}
               </dd>
@@ -83,7 +83,7 @@ export function RevealGuestPiiDialog({ guest, open, onOpenChange }: Props) {
               <dd className="flex items-center gap-2 font-mono text-base text-foreground">
                 <Phone
                   aria-hidden="true"
-                  className="size-4 text-muted-foreground"
+                  className="size-4 shrink-0 text-muted-foreground"
                 />
                 {query.data.phone || "—"}
               </dd>
@@ -92,7 +92,7 @@ export function RevealGuestPiiDialog({ guest, open, onOpenChange }: Props) {
               <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 ID number
               </dt>
-              <dd className="font-mono text-base text-foreground">
+              <dd className="font-mono text-base break-all text-foreground">
                 {query.data.national_id || "—"}
               </dd>
             </div>

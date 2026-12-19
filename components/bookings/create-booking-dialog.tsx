@@ -107,7 +107,7 @@ function CreateBookingCta() {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="font-heading text-xl font-bold">
             Create a booking
@@ -208,7 +208,7 @@ function CreateBookingForm({ onDone }: { onDone: () => void }) {
           </DialogClose>
           <Button
             type="submit"
-            className="h-11 flex-1 rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90 focus-visible:ring-brand-azure/30"
+            className="h-11 w-full rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90 focus-visible:ring-brand-azure/30 sm:w-auto"
           >
             {mutation.isPending ? (
               <span className="inline-flex items-center gap-2">

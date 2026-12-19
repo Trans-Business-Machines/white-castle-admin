@@ -71,7 +71,7 @@ function EditUserRolesForm({ user, onOpenChange }: Omit<Props, "open">) {
         if (!mutation.isPending) onOpenChange(next)
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             Edit {user.full_name}&apos;s roles

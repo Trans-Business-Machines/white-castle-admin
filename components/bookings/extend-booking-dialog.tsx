@@ -144,13 +144,7 @@ function ExtendForm({
         if (!next) onOpenChange(false)
       }}
     >
-      {/* Never wider or taller than 90% of the viewport; the payment form
-          makes the summary tall, so it scrolls inside instead. `!` because
-          `cn` doesn't merge away the base max-width classes. */}
-      <DialogContent
-        showCloseButton={false}
-        className="max-h-[90dvh] overflow-y-auto"
-      >
+      <DialogContent showCloseButton={false}>
         {review ? (
           <ExtensionReview
             booking={booking}

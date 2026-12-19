@@ -99,7 +99,7 @@ function PreviewBody({
 
   return (
     <>
-      <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
+      <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
         {file.isError ? (
           <div role="alert" className="grid justify-items-center gap-3 p-6">
             <p className="text-center text-sm text-destructive">
@@ -121,14 +121,18 @@ function PreviewBody({
             className="size-6 animate-spin text-muted-foreground"
           />
         ) : isPdfName(data.filename) ? (
-          <iframe src={data.url} title={alt} className="h-[70vh] w-full" />
+          <iframe
+            src={data.url}
+            title={alt}
+            className="h-[55dvh] w-full sm:h-[60dvh]"
+          />
         ) : (
           // A signed storage URL, not a configured next/image host.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={data.url}
             alt={alt}
-            className="max-h-[70vh] w-full object-contain"
+            className="max-h-[55dvh] w-full object-contain sm:max-h-[60dvh]"
           />
         )}
       </div>
@@ -138,7 +142,7 @@ function PreviewBody({
           <Button
             type="button"
             variant="outline"
-            className="h-11 rounded-full px-5"
+            className="h-11 w-full rounded-full px-5 sm:w-auto"
           >
             Close
           </Button>
@@ -163,7 +167,7 @@ function PreviewBody({
 }
 
 const primaryButtonClassName =
-  "h-11 rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90 focus-visible:ring-brand-azure/30"
+  "h-11 w-full rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90 focus-visible:ring-brand-azure/30 sm:w-auto"
 
 function isPdfName(filename: string) {
   return filename.toLowerCase().endsWith(".pdf")

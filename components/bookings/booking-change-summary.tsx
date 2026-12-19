@@ -79,12 +79,12 @@ function BookingChangeSummary({
         </DialogDescription>
       </DialogHeader>
 
-      <dl className="grid gap-3 rounded-lg border bg-muted/40 p-4 text-sm">
+      <dl className="grid gap-3 rounded-lg border bg-muted/40 p-3.5 text-sm sm:p-4">
         {rows.map((row) => (
           <div
             key={row.label}
             className={cn(
-              "flex items-center justify-between gap-4",
+              "flex items-start justify-between gap-4",
               row.emphasis && "border-t pt-3 font-semibold"
             )}
           >
@@ -95,7 +95,7 @@ function BookingChangeSummary({
             >
               {row.label}
             </dt>
-            <dd className="text-right text-foreground tabular-nums">
+            <dd className="min-w-0 text-right text-foreground tabular-nums">
               {row.value}
             </dd>
           </div>
