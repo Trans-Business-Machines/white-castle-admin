@@ -42,7 +42,8 @@ export const metadata: Metadata = {
     default: "White Castle Motel Admin",
     template: "%s · White Castle Motel",
   },
-  description: "Staff admin for White Castle Motel, Eldoret.",
+  description:
+    "White Castle Motel staff portal for bookings, guests, housekeeping, payments, catering and reports.",
 }
 
 export default function RootLayout({
