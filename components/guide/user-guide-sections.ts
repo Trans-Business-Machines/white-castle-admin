@@ -51,7 +51,8 @@ export const SECTIONS: GuideSection[] = [
   {
     id: "getting-started",
     title: "Sign in & set a password",
-    summary: "Access your account, understand the operator step, and stay secure.",
+    summary:
+      "Access your account, understand the operator step, and stay secure.",
     group: "Start here",
     icon: LogIn,
     roles: "Everyone",
@@ -134,11 +135,7 @@ export const SECTIONS: GuideSection[] = [
             "Cleaning queue and room turnover.",
             "`housekeeping:view`",
           ],
-          [
-            "Units",
-            "Rooms, rates, photos and statuses.",
-            "`units:view`",
-          ],
+          ["Units", "Rooms, rates, photos and statuses.", "`units:view`"],
           [
             "Payments",
             "Deposits, balances, verification and rejection.",
@@ -146,7 +143,7 @@ export const SECTIONS: GuideSection[] = [
           ],
           [
             "Catering",
-            "Daily breakfast list for the chosen date.",
+            "Breakfast, lunch and dinner lists for the chosen date.",
             "`catering:view`",
           ],
           [
@@ -169,11 +166,7 @@ export const SECTIONS: GuideSection[] = [
             "Motel-wide payment, cancellation, breakfast and contact rules.",
             "`settings:view`",
           ],
-          [
-            "Profile",
-            "Your account details and password.",
-            "Everyone",
-          ],
+          ["Profile", "Your account details and password.", "Everyone"],
           ["User Guide", "This guide.", "Everyone"],
         ],
       },
@@ -305,8 +298,14 @@ export const SECTIONS: GuideSection[] = [
           ],
           ["Confirmed", "Deposit or full payment has been verified."],
           ["Checked in", "Guest is in the room."],
-          ["Checked out", "Stay complete; the room is released for housekeeping."],
-          ["Rejected / Cancelled", "The stay will not proceed; the reason is kept on the booking."],
+          [
+            "Checked out",
+            "Stay complete; the room is released for housekeeping.",
+          ],
+          [
+            "Rejected / Cancelled",
+            "The stay will not proceed; the reason is kept on the booking.",
+          ],
         ],
       },
       {
@@ -452,7 +451,8 @@ export const SECTIONS: GuideSection[] = [
   {
     id: "payments",
     title: "Payments & verification",
-    summary: "Record deposits and balances, verify proof, and reject invalid payments.",
+    summary:
+      "Record deposits and balances, verify proof, and reject invalid payments.",
     group: "Daily work",
     icon: Banknote,
     roles: "Permission-based",
@@ -491,38 +491,44 @@ export const SECTIONS: GuideSection[] = [
   },
   {
     id: "catering",
-    title: "Catering & breakfast list",
-    summary: "See who is on breakfast for any date and share it with the kitchen.",
+    title: "Catering & meal lists",
+    summary:
+      "See who is eating breakfast, lunch or dinner for any date and share it with the kitchen.",
     group: "Daily work",
     icon: Coffee,
     roles: "Permission-based",
     blocks: [
       {
         type: "p",
-        text: "Catering shows the breakfast list for one day: today by default, or another date chosen with **Choose date**.",
+        text: "Catering shows the guests on meal plans for one day: today by default, or another date chosen with **Choose date**. Use the meal filter to switch between all meals, breakfast, lunch and dinner.",
       },
       {
         type: "bullets",
         items: [
-          "The list includes guests on **Bed & Breakfast**, **Half Board** and **Full Board** plans; Bed Only bookings are excluded.",
-          "Headline cards count guests, adults, children and rooms for the chosen day.",
+          "**Breakfast** includes **Bed & Breakfast**, **Half Board** and **Full Board** bookings.",
+          "**Lunch** includes **Full Board** bookings only.",
+          "**Dinner** includes **Half Board** and **Full Board** bookings.",
+          "**Bed Only** bookings are excluded from every meal list.",
+          "The **Meal plan** filter narrows the table to one plan within the chosen meal.",
+          "Headline cards count guests to serve at each meal and the bookings on meal plans for the day.",
           "The table shows guest, booking reference, room, party size, stay dates, meal plan and special requests.",
           "Search by guest name, booking reference or room number.",
-          "The breakfast cutoff time and catering email are configured under **Settings → Bed & breakfast**.",
+          "The meal list cutoff time and catering email are configured under **Settings → Bed & breakfast**.",
         ],
       },
       {
         type: "note",
         tone: "tip",
         title: "Share the day's list",
-        text: "Pick the date first, then read or screenshot the list for the kitchen. The page reloads as you change the date.",
+        text: "Pick the date and meal first, then read or screenshot the list for the kitchen. The page reloads as you change the date or meal filter.",
       },
     ],
   },
   {
     id: "reports",
     title: "Reports & Excel exports",
-    summary: "Generate operational and financial reports with your chosen filters.",
+    summary:
+      "Generate operational and financial reports with your chosen filters.",
     group: "Daily work",
     icon: FileChartColumn,
     roles: "Permission-based",
@@ -736,14 +742,14 @@ export const SECTIONS: GuideSection[] = [
     blocks: [
       {
         type: "p",
-        text: "Settings holds the rules used by bookings, payments, guest emails and the breakfast list. Values are grouped into Payments, Cancellations, Bed & breakfast, Notifications, Contact details, Security and General.",
+        text: "Settings holds the rules used by bookings, payments, guest emails and the meal lists. Values are grouped into Payments, Cancellations, Bed & breakfast, Notifications, Contact details, Security and General.",
       },
       {
         type: "bullets",
         items: [
           "**Payments:** deposit percentage, payment deadline, M-Pesa paybill and extra-person rates.",
           "**Cancellations:** free cancellation window and cancellation fee percentage.",
-          "**Bed & breakfast:** breakfast cutoff time and the catering email.",
+          "**Bed & breakfast:** meal list cutoff time and the catering email.",
           "**Notifications:** where staff alerts are sent.",
           "**Contact details:** reservations phone, WhatsApp, email, address and website shown on guest emails.",
           "**Security:** maximum login attempts and lockout minutes.",
@@ -837,9 +843,9 @@ export const SECTIONS: GuideSection[] = [
             "Check the payment status and ask an administrator if your role should have `payments:verify`.",
           ],
           [
-            "Guest missing from breakfast list",
-            "The booking is Bed Only, not for that date, or not confirmed.",
-            "Check the booking's meal plan and stay dates, and pick the right date in Catering.",
+            "Guest missing from meal list",
+            "The booking is Bed Only, not for that date, not confirmed, or does not include the selected meal.",
+            "Check the booking's meal plan and stay dates, then check the date, meal and meal-plan filters in Catering.",
           ],
           [
             "Room not in public website",
@@ -878,29 +884,20 @@ export const SECTIONS: GuideSection[] = [
         type: "table",
         headers: ["Term", "Meaning"],
         rows: [
-          ["Booking", "A stay registered for a guest, with a unique reference."],
+          [
+            "Booking",
+            "A stay registered for a guest, with a unique reference.",
+          ],
           ["Reference", "The short code used to find and discuss a booking."],
           ["Unit / Room", "A sellable room in the property."],
           [
             "Room type",
             "Standard Single, Standard Double, Deluxe Single, Deluxe Double or Executive.",
           ],
-          [
-            "Meal plan",
-            "Bed Only, Bed & Breakfast, Half Board or Full Board.",
-          ],
-          [
-            "Residency",
-            "Resident (KES) or Non-resident (USD) pricing.",
-          ],
-          [
-            "Deposit",
-            "The upfront payment that holds a room after approval.",
-          ],
-          [
-            "Balance",
-            "The amount still owed on a booking after a deposit.",
-          ],
+          ["Meal plan", "Bed Only, Bed & Breakfast, Half Board or Full Board."],
+          ["Residency", "Resident (KES) or Non-resident (USD) pricing."],
+          ["Deposit", "The upfront payment that holds a room after approval."],
+          ["Balance", "The amount still owed on a booking after a deposit."],
           [
             "Operator",
             "A named person with their own username and PIN on a shared role account.",
@@ -909,10 +906,7 @@ export const SECTIONS: GuideSection[] = [
             "Housekeeping task",
             "A cleaning task for a room, created on checkout or when a room needs service.",
           ],
-          [
-            "Verified payment",
-            "A payment staff have confirmed was received.",
-          ],
+          ["Verified payment", "A payment staff have confirmed was received."],
           [
             "Blacklist recommendation",
             "A staff request for a manager to block a guest from future bookings.",

@@ -4,6 +4,13 @@ import { useMemo, useState } from "react"
 import { cn } from "cn"
 import { TablePagination } from "@/components/table-pagination"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   Table,
   TableBody,
   TableCell,
@@ -20,7 +27,14 @@ import {
 import { SearchInput } from "@/components/users/table-toolbar"
 import { useBbList } from "@/hooks/use-bb-list"
 import { usePagination } from "@/hooks/use-pagination"
-import { formatPartySize, matchesBbSearch } from "@/lib/catering"
+import {
+  CATERING_PLAN_OPTIONS,
+  MEAL_SERVICE_OPTIONS,
+  bookingServesMeal,
+  formatPartySize,
+  matchesBbSearch,
+  type MealService,
+} from "@/lib/catering"
 import { formatCurrency, formatDate } from "@/lib/format"
 import { getMealPlanLabel } from "@/lib/bookings"
 import { getRoomTypeLabel } from "@/lib/units"
@@ -28,28 +42,40 @@ import { getRoomTypeLabel } from "@/lib/units"
 const COLUMNS = 7
 
 /**
- * Bookings taking breakfast on `date`, searchable by guest, reference or
- * room and paged client-side (the endpoint returns the whole day at once).
+ * Meal-plan bookings for `date`, filtered by meal service and meal plan,
+ * searchable by guest, reference or room, and paged client-side (the
+ * endpoint returns the whole day at once).
  */
-export function BbListTable({ date }: { date: string }) {
+export function BbListTable({
+  date,
+  meal,
+}: {
+  date: string
+  meal: MealService
+}) {
   const [search, setSearch] = useState("")
+  const [mealPlan, setMealPlan] = useState("all")
   const list = useBbList(date)
 
   const rows = useMemo(
     () =>
-      (list.data?.bookings ?? []).filter((booking) =>
-        matchesBbSearch(booking, search)
+      (list.data?.bookings ?? []).filter(
+        (booking) =>
+          bookingServesMeal(booking, meal) &&
+          (mealPlan === "all" || booking.meal_plan === mealPlan) &&
+          matchesBbSearch(booking, search)
       ),
-    [list.data, search]
+    [list.data, meal, mealPlan, search]
   )
   const pagination = usePagination(rows)
   const { setPage } = pagination
 
-  // A new day starts back on page 1 (the date lives in the parent, so this
-  // is the render-time equivalent of a change handler).
-  const [pagedDate, setPagedDate] = useState(date)
-  if (pagedDate !== date) {
-    setPagedDate(date)
+  // A new date, meal or plan returns to page 1 (the date lives in the
+  // parent, so this is the render-time equivalent of a change handler).
+  const filterKey = `${date}|${meal}|${mealPlan}`
+  const [pagedKey, setPagedKey] = useState(filterKey)
+  if (pagedKey !== filterKey) {
+    setPagedKey(filterKey)
     setPage(1)
   }
 
@@ -58,19 +84,59 @@ export function BbListTable({ date }: { date: string }) {
     setPage(1)
   }
 
+  function handleMealPlanChange(value: string) {
+    setMealPlan(value)
+    setPage(1)
+  }
+
+  const mealLabel =
+    meal === "all"
+      ? null
+      : (MEAL_SERVICE_OPTIONS.find(
+          (option) => option.value === meal
+        )?.label.toLowerCase() ?? null)
+  const planLabel = mealPlan === "all" ? null : getMealPlanLabel(mealPlan)
+  const filterPhrase = [planLabel, mealLabel].filter(Boolean).join(", ")
+
   const emptyMessage = search.trim()
-    ? `No guests on this day's list match "${search.trim()}".`
-    : `No guests are on the breakfast list for ${formatDate(date)}.`
+    ? `No guests match "${search.trim()}"${filterPhrase ? ` (${filterPhrase})` : ""}.`
+    : mealPlan !== "all" && meal !== "all"
+      ? `No ${getMealPlanLabel(mealPlan)} guests are on the ${mealLabel} list for ${formatDate(date)}.`
+      : mealPlan !== "all"
+        ? `No ${getMealPlanLabel(mealPlan)} guests are on the meal list for ${formatDate(date)}.`
+        : meal !== "all"
+          ? `No guests are on the ${mealLabel} list for ${formatDate(date)}.`
+          : `No guests are on a meal plan for ${formatDate(date)}.`
 
   return (
     <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-foreground/10">
-      <div className="flex max-w-xl flex-wrap items-center gap-3 p-4">
-        <SearchInput
-          value={search}
-          onChange={handleSearchChange}
-          placeholder="Search guest, reference or room"
-          label="Search the breakfast list"
-        />
+      <div className="flex flex-wrap items-center gap-3 border-b border-border/60 p-4">
+        <div className="flex min-w-0 flex-1 basis-full sm:basis-0">
+          <SearchInput
+            value={search}
+            onChange={handleSearchChange}
+            placeholder="Search guest, reference or room"
+            label="Search the meal list"
+          />
+        </div>
+        <div className="w-full sm:ml-auto sm:w-52">
+          <Select value={mealPlan} onValueChange={handleMealPlanChange}>
+            <SelectTrigger
+              aria-label="Filter by meal plan"
+              className="h-11 w-full rounded-lg border-border bg-background px-3.5 text-base focus-visible:border-brand-azure focus-visible:ring-brand-azure/20 md:text-base"
+            >
+              <SelectValue placeholder="All meal plans" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All meal plans</SelectItem>
+              {CATERING_PLAN_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <Table
@@ -98,7 +164,7 @@ export function BbListTable({ date }: { date: string }) {
           ) : list.isError ? (
             <TableMessageRow columns={COLUMNS}>
               <TableError
-                message="We couldn't load the breakfast list."
+                message="We couldn't load the meal list."
                 onRetry={() => list.refetch()}
               />
             </TableMessageRow>
@@ -147,7 +213,7 @@ export function BbListTable({ date }: { date: string }) {
                 </TableCell>
                 <TableCell className="px-4">
                   <div className="grid">
-                    <span className="text-foreground text-sm font-medium">
+                    <span className="text-sm font-medium text-foreground">
                       {getMealPlanLabel(booking.meal_plan)}
                     </span>
                     <span className="font-mono text-xs text-muted-foreground">

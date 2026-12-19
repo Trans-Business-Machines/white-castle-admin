@@ -37,7 +37,7 @@ export const bookingQueryKey = (bookingId: string) =>
 export const bbListQueryKey = (date: string) =>
   ["bookings", "bb-list", date] as const
 
-/** GET /bookings/bb-list?date= → the bed and breakfast list for a "yyyy-MM-dd" day. */
+/** GET /bookings/bb-list?date= → the meal-plan list for a "yyyy-MM-dd" day. */
 export async function fetchBbList(date: string) {
   const response = await axiosInstance.get<BbList>("/bookings/bb-list", {
     params: { date },

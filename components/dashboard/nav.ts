@@ -79,7 +79,7 @@ export const dashboardNav: NavItem[] = [
   },
   {
     title: "Catering",
-    description: "Guests on the breakfast list",
+    description: "Meal service lists for the chosen date",
     href: "/catering",
     icon: Coffee,
     permission: "catering:view",

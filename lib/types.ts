@@ -136,7 +136,7 @@ export type MealPlan =
 /** Currency for a booking: KES = resident, USD = non-resident. */
 export type BookingCurrency = "KES" | "USD"
 
-/** One booking on the bed and breakfast list (`GET /bookings/bb-list`). */
+/** One booking on the meal-plan list (`GET /bookings/bb-list`). */
 export interface BbListBooking {
   booking_id: string
   reference: string
@@ -161,7 +161,7 @@ export interface BbListBooking {
   special_requests: string
 }
 
-/** `GET /bookings/bb-list?date=` → who's taking breakfast on `date`. */
+/** `GET /bookings/bb-list?date=` → meal-plan guests in-house on `date`. */
 export interface BbList {
   date: string
   total_guests: number

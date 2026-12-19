@@ -1,5 +1,6 @@
 import { format } from "date-fns"
-import type { BbList, BbListBooking } from "@/lib/types"
+import { MEAL_PLANS } from "@/lib/schemas/bookings"
+import type { BbListBooking, MealPlan } from "@/lib/types"
 
 /** The `date` query param `GET /bookings/bb-list` expects: "yyyy-MM-dd". */
 export function toBbListDate(date: Date) {
@@ -24,40 +25,55 @@ export function formatPartySize(adults: number, children: number) {
   return parts.join(", ")
 }
 
-/** The bed and breakfast list's headline figures, one card each. */
-export const BB_STAT_CARDS: ReadonlyArray<{
-  key: string
-  title: string
-  titleClassName: string
-  value: (list: BbList) => number
+/** Meal services the kitchen prepares, plus the unfiltered list. */
+export type MealService = "all" | "breakfast" | "lunch" | "dinner"
+
+export const MEAL_SERVICE_OPTIONS: ReadonlyArray<{
+  value: MealService
   label: string
 }> = [
-  {
-    key: "total_guests",
-    title: "Breakfasts",
-    titleClassName: "text-brand-azure dark:text-sky-300",
-    value: (list) => list.total_guests,
-    label: "Guests to serve",
-  },
-  {
-    key: "total_adults",
-    title: "Adults",
-    titleClassName: "text-emerald-700 dark:text-emerald-300",
-    value: (list) => list.total_adults,
-    label: "On the list",
-  },
-  {
-    key: "total_children",
-    title: "Children",
-    titleClassName: "text-amber-700 dark:text-amber-300",
-    value: (list) => list.total_children,
-    label: "On the list",
-  },
-  {
-    key: "rooms",
-    title: "Rooms",
-    titleClassName: "text-violet-700 dark:text-violet-300",
-    value: (list) => list.bookings.length,
-    label: "Bookings taking breakfast",
-  },
+  { value: "all", label: "All meals" },
+  { value: "breakfast", label: "Breakfast" },
+  { value: "lunch", label: "Lunch" },
+  { value: "dinner", label: "Dinner" },
 ]
+
+/** Which meal plans include each meal service. */
+const MEAL_SERVICE_PLANS: Record<MealService, readonly MealPlan[] | null> = {
+  all: null,
+  breakfast: ["bed_and_breakfast", "half_board", "full_board"],
+  lunch: ["full_board"],
+  dinner: ["half_board", "full_board"],
+}
+
+/** Whether a booking's meal plan includes the selected meal service. */
+export function bookingServesMeal(
+  booking: Pick<BbListBooking, "meal_plan">,
+  meal: MealService
+) {
+  const plans = MEAL_SERVICE_PLANS[meal]
+  return plans === null || plans.includes(booking.meal_plan)
+}
+
+export function filterBookingsForMeal(
+  bookings: readonly BbListBooking[],
+  meal: MealService
+) {
+  return bookings.filter((booking) => bookingServesMeal(booking, meal))
+}
+
+/** Total adults and children to serve for one meal service. */
+export function countMealGuests(
+  bookings: readonly BbListBooking[],
+  meal: MealService
+) {
+  return filterBookingsForMeal(bookings, meal).reduce(
+    (total, booking) => total + booking.adults + booking.children,
+    0
+  )
+}
+
+/** Meal plans that include at least one meal (the ones on the catering list). */
+export const CATERING_PLAN_OPTIONS = MEAL_PLANS.filter(
+  (plan) => plan.value !== "room_only"
+)
