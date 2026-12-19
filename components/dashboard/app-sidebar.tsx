@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sidebar"
 import { useBookingRequests } from "@/hooks/use-booking-requests"
 import { usePendingPaymentsCount } from "@/hooks/use-pending-payments"
+import { APP_VERSION } from "@/lib/app-version"
 import { useAuth } from "@/providers/auth-provider"
 
 /** Above this the badge would outgrow the rail, so it counts up to "99+". */
@@ -184,6 +185,14 @@ function AppSidebar() {
             className={collapsedButtonClassName}
             labelClassName={labelClassName}
           />
+          <p
+            className={cn(
+              "text-center text-[0.6875rem] font-medium tracking-wide whitespace-nowrap text-white/55 select-none",
+              labelClassName
+            )}
+          >
+            v{APP_VERSION}
+          </p>
         </SidebarFooter>
       </div>
       <SidebarRail />

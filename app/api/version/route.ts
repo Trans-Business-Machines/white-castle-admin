@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server"
-import packageJson from "@/package.json"
+import { APP_VERSION } from "@/lib/app-version"
 
 export const dynamic = "force-dynamic"
 
 export function GET() {
   return NextResponse.json(
-    { service: "white-castle-admin", version: packageJson.version },
+    { service: "white-castle-admin", version: APP_VERSION },
     { headers: { "Cache-Control": "no-store" } }
   )
 }
