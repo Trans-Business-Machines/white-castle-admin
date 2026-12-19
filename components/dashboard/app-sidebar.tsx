@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu } from "lucide-react"
@@ -66,12 +65,8 @@ function AppSidebar() {
   const settingsActive =
     pathname === settingsNav.href || pathname.startsWith(`${settingsNav.href}/`)
 
-  // The mobile sidebar is an overlay Sheet. Close it whenever navigation
-  // lands on another path, including links outside the main nav list.
-  useEffect(() => {
-    setOpenMobile(false)
-  }, [pathname, setOpenMobile])
-
+  // Close the mobile drawer directly from the link that was tapped. The
+  // pathname effect isn't needed and caused a second close on navigation.
   function closeMobileNav() {
     setOpenMobile(false)
   }

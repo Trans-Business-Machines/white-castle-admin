@@ -181,7 +181,10 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          /* Mobile GPUs (e.g. Modio tablets) flicker on the animated blur
+             overlay; the sidebar still closes instantly on tap. */
+          overlayClassName="bg-black/20 duration-0 transition-none supports-backdrop-filter:backdrop-blur-none data-open:animate-none data-closed:animate-none"
+          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden transition-none duration-0 data-open:animate-none data-closed:animate-none"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
