@@ -10,9 +10,8 @@ import { useBbList } from "@/hooks/use-bb-list"
 import { getApiErrorMessage } from "@/lib/api/errors"
 import { countMealGuests } from "@/lib/catering"
 
-// Same grid as the payments and bookings cards so the pages line up.
-const gridClassName =
-  "grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4"
+// Same responsive grid pattern as the other summary cards, compact on phones.
+const gridClassName = "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
 
 /** Guests to serve at each meal and the bookings on meal plans for the day. */
 export function BbStatsCards({ date }: { date: string }) {
