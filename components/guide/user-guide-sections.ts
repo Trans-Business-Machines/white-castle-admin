@@ -3,6 +3,7 @@ import {
   Banknote,
   Bed,
   BookOpen,
+  BrushCleaning,
   Calendars,
   ChartColumnBig,
   Coffee,
@@ -14,7 +15,6 @@ import {
   ScrollText,
   Settings,
   ShieldCheck,
-  Sparkles,
   UserCog,
   Users,
   type LucideIcon,
@@ -377,7 +377,7 @@ export const SECTIONS: GuideSection[] = [
     title: "Housekeeping",
     summary: "Work the cleaning queue and record the room turnover.",
     group: "Daily work",
-    icon: Sparkles,
+    icon: BrushCleaning,
     roles: "Permission-based",
     blocks: [
       {

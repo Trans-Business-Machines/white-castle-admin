@@ -1,11 +1,11 @@
 import {
   Bed,
   BookOpen,
+  BrushCleaning,
   Calendars,
   ChartColumnBig,
   NotebookPen,
   Settings,
-  Sparkles,
   UserCog,
   Users,
   Banknote,
@@ -60,7 +60,7 @@ export const dashboardNav: NavItem[] = [
     title: "Housekeeping",
     description: "Cleaning queue and rooms waiting to be turned over",
     href: "/housekeeping",
-    icon: Sparkles,
+    icon: BrushCleaning,
     permission: "housekeeping:view",
   },
   {

@@ -132,6 +132,11 @@ export function OperatorsDialog({
 
   const busy =
     create.isPending || reset.isPending || toggle.isPending || remove.isPending
+  const accountFullName = user.full_name?.trim()
+  const accountLabel = accountFullName || user.username
+  const accountOwner = accountFullName
+    ? `${accountFullName}'s account`
+    : `the ${user.username} account`
 
   return (
     <Dialog
@@ -145,19 +150,19 @@ export function OperatorsDialog({
         onOpenChange(next)
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold">
-            Operators for {user.full_name}
+      <DialogContent>
+        <DialogHeader className="gap-1.5 pr-8">
+          <DialogTitle className="text-lg font-bold sm:text-xl">
+            Operators for {accountLabel}
           </DialogTitle>
-          <DialogDescription className="text-base text-muted-foreground">
+          <DialogDescription className="text-sm leading-6 text-muted-foreground sm:text-base">
             People who sign in to {user.email}. Each has their own username and
             PIN so the audit log records who acted.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-5">
-          <div className="grid gap-3 rounded-lg border border-border p-4">
+        <div className="grid gap-4 sm:gap-5">
+          <div className="grid gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5 sm:p-4">
             <p className="font-heading text-sm font-semibold text-foreground">
               Add an operator
             </p>
@@ -209,7 +214,7 @@ export function OperatorsDialog({
               type="button"
               disabled={busy || !fullName.trim() || !username.trim()}
               onClick={() => create.mutate()}
-              className="h-11 w-fit rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90"
+              className="h-11 w-full rounded-full bg-brand-azure px-5 text-white hover:bg-brand-azure/90 sm:w-fit"
             >
               {create.isPending ? (
                 <Loader className="animate-spin" aria-hidden="true" />
@@ -221,7 +226,7 @@ export function OperatorsDialog({
           </div>
 
           {issued ? (
-            <div className="grid gap-2 rounded-lg border border-brand-azure/30 bg-brand-azure/5 p-4">
+            <div className="grid gap-2 rounded-xl border border-brand-azure/30 bg-brand-azure/5 p-3.5 sm:p-4">
               <p className="text-sm font-semibold text-foreground">
                 PIN for {issued.name}
               </p>
@@ -235,7 +240,7 @@ export function OperatorsDialog({
               <Button
                 type="button"
                 variant="outline"
-                className="h-9 w-fit rounded-full px-4"
+                className="h-10 w-full rounded-full px-4 sm:w-fit"
                 onClick={() => {
                   void navigator.clipboard?.writeText(issued.pin)
                   toast.success("PIN copied.")
@@ -265,7 +270,7 @@ export function OperatorsDialog({
                 {(query.data ?? []).map((operator) => (
                   <li
                     key={operator.operator_id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border px-4 py-3"
+                    className="grid gap-3 rounded-xl border border-border/70 bg-background p-3.5 sm:flex sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-foreground">
@@ -274,21 +279,31 @@ export function OperatorsDialog({
                           @{operator.username}
                         </span>
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {operator.active ? "Active" : "Disabled"}
-                        {operator.must_change_pin
-                          ? " · must change PIN at next sign-in"
-                          : ""}
+                      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            aria-hidden="true"
+                            className={`size-1.5 rounded-full ${
+                              operator.active
+                                ? "bg-emerald-500"
+                                : "bg-muted-foreground/40"
+                            }`}
+                          />
+                          {operator.active ? "Active" : "Disabled"}
+                        </span>
+                        {operator.must_change_pin ? (
+                          <span>· must change PIN at next sign-in</span>
+                        ) : null}
                       </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex w-full items-center gap-2 sm:w-auto sm:justify-end">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         disabled={busy}
                         onClick={() => reset.mutate(operator.operator_id)}
-                        className="rounded-full"
+                        className="h-9 flex-1 rounded-full sm:flex-none"
                       >
                         <KeyRound aria-hidden="true" />
                         Reset PIN
@@ -304,7 +319,7 @@ export function OperatorsDialog({
                             active: !operator.active,
                           })
                         }
-                        className="rounded-full"
+                        className="h-9 flex-1 rounded-full sm:flex-none"
                       >
                         {operator.active ? (
                           <PowerOff aria-hidden="true" />
@@ -316,7 +331,7 @@ export function OperatorsDialog({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="icon"
                         disabled={busy}
                         aria-label={`Delete ${operator.full_name}`}
                         title="Delete operator"
@@ -324,7 +339,7 @@ export function OperatorsDialog({
                           setDeleteError(null)
                           setDeleting(operator)
                         }}
-                        className="rounded-full text-muted-foreground hover:text-destructive"
+                        className="size-9 shrink-0 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       >
                         <Trash2 aria-hidden="true" />
                       </Button>
@@ -351,7 +366,7 @@ export function OperatorsDialog({
         }
         description={
           deleting
-            ? `@${deleting.username} will be permanently removed from ${user.full_name}'s account and can no longer sign in as an operator. Disable instead if they may return.`
+            ? `@${deleting.username} will be permanently removed from ${accountOwner} and can no longer sign in as an operator. Disable instead if they may return.`
             : ""
         }
         confirmLabel="Delete operator"

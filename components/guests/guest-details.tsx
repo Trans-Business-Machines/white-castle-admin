@@ -158,11 +158,11 @@ function IdDocumentLinks({
       {onRemove ? (
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           onClick={onRemove}
           aria-label={`Remove ${guest.full_name}'s ID document`}
-          className="-my-1 h-7 rounded-full px-2.5 text-xs text-muted-foreground hover:text-destructive"
+          className="h-9 rounded-full border-destructive/25 bg-destructive/5 px-3 text-xs text-destructive shadow-none hover:bg-destructive/10 hover:text-destructive dark:border-destructive/30 dark:bg-destructive/10"
         >
           <Trash2 aria-hidden="true" className="size-3.5" />
           Remove
@@ -761,7 +761,7 @@ function GuestDetails({ guestId }: { guestId: string }) {
         title={`Remove ${guest.full_name}'s ID document?`}
         description={`This permanently deletes the uploaded ${getIdDocumentLabel(
           guest.id_type
-        ).toLowerCase()} for ${guest.full_name}. The guest profile and booking history stay. This can't be undone.`}
+        )} for ${guest.full_name}. The guest profile and booking history stay. This can't be undone.`}
         confirmLabel="Remove document"
         pendingLabel="Removing"
         destructive

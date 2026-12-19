@@ -1,6 +1,6 @@
 "use client"
 
-import { Loader } from "lucide-react"
+import { AlertTriangle, Loader } from "lucide-react"
 import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import {
@@ -47,30 +47,44 @@ function ConfirmDialog({
         onOpenChange(next)
       }}
     >
-      <DialogContent showCloseButton={false}>
+      <DialogContent
+        showCloseButton={false}
+        className="w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] gap-5 rounded-2xl p-5 sm:max-w-md sm:p-6 md:max-w-md"
+      >
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold">{title}</DialogTitle>
-          <DialogDescription className="text-base text-muted-foreground">
-            {description}
-          </DialogDescription>
+          <div className="flex items-start gap-3">
+            {destructive ? (
+              <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                <AlertTriangle aria-hidden="true" className="size-5" />
+              </span>
+            ) : null}
+            <div className="grid min-w-0 gap-1.5">
+              <DialogTitle className="text-lg leading-snug font-bold sm:text-xl">
+                {title}
+              </DialogTitle>
+              <DialogDescription className="text-sm leading-6 text-muted-foreground sm:text-base">
+                {description}
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
         {error ? (
           <p
             role="alert"
-            className="rounded-md bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+            className="rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
           >
             {error}
           </p>
         ) : null}
 
-        <DialogFooter>
+        <DialogFooter className="gap-2 sm:gap-2.5">
           <DialogClose asChild>
             <Button
               type="button"
               variant="outline"
               disabled={isPending}
-              className="h-11 rounded-full px-5"
+              className="h-11 w-full rounded-full px-5 sm:w-auto"
             >
               Cancel
             </Button>
@@ -80,7 +94,7 @@ function ConfirmDialog({
             disabled={isPending}
             onClick={onConfirm}
             className={cn(
-              "h-11 rounded-full px-5 text-white",
+              "h-11 w-full rounded-full px-5 text-white sm:w-auto",
               destructive
                 ? "bg-destructive hover:bg-destructive/90 focus-visible:ring-destructive/30"
                 : "bg-brand-azure hover:bg-brand-azure/90 focus-visible:ring-brand-azure/30"
