@@ -207,7 +207,7 @@ export const SECTIONS: GuideSection[] = [
           "**Departures** — guests expected to check out today.",
           "**Pending approvals** — booking requests still waiting for a decision.",
           "**Pending payments** — payments waiting for verification.",
-          "**Overview** — bookings and revenue for the current week and month.",
+          "**Overview** — bookings and revenue for the current week and month. Receptionists don't see this section.",
           "**Needs attention** — pending booking requests that need a decision.",
         ],
       },
