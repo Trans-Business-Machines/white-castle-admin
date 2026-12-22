@@ -28,7 +28,11 @@ export function formatCurrencyUsd(amount: number) {
  * Formats an amount in a booking's or payment's currency: "USD" → "USD 85",
  * anything else (including a missing currency) → "KES 13,500".
  */
-export function formatAmount(amount: number, currency?: string | null) {
+export function formatAmount(
+  amount: number | null | undefined,
+  currency?: string | null
+) {
+  if (amount == null || !Number.isFinite(amount)) return "—"
   return currency === "USD" ? formatCurrencyUsd(amount) : formatCurrency(amount)
 }
 

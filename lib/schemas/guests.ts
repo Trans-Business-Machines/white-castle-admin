@@ -89,8 +89,8 @@ export const guestSchema = z.object({
   national_id: z
     .string()
     .trim()
-    .min(8, "Enter the ID number.")
-    .max(14, "Keep the ID number under 14 characters."),
+    .min(5, "Enter the ID or passport number.")
+    .max(20, "Keep the ID number under 20 characters."),
   nationality: z
     .string()
     .min(1, "Choose a nationality.")

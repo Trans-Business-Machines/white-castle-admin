@@ -272,10 +272,7 @@ export interface BookingExtraPersons {
   new_adults: number
   children: number
   extra_adults: number
-  /** Nightly room rate the surcharge is a percentage of. */
-  base_rate: number
-  extra_person_percentage: number
-  /** Nightly surcharge per added adult: `base_rate` × `extra_person_percentage`%. */
+  /** Flat nightly surcharge per added adult (meal plan included). */
   rate_per_extra_adult: number
   /** Nights the surcharge applies to. */
   nights: number

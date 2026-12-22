@@ -329,15 +329,7 @@ function ExtraPersonsSummary({
         { label: "Children", value: String(extra.children) },
         {
           label: "Rate per extra adult",
-          value: (
-            <>
-              {formatAmount(extra.rate_per_extra_adult, currency)} / night
-              <span className="block text-xs text-muted-foreground">
-                {extra.extra_person_percentage}% of{" "}
-                {formatAmount(extra.base_rate, currency)}
-              </span>
-            </>
-          ),
+          value: `${formatAmount(extra.rate_per_extra_adult, currency)} / night`,
         },
         {
           label: "Extra adult charge",
