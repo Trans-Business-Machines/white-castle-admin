@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dialog"
 import { bookingsQueryKey, createBooking } from "@/lib/api/bookings"
 import { getApiErrorMessage } from "@/lib/api/errors"
-import { fetchGuests, guestsQueryKey } from "@/lib/api/guests"
+import { fetchGuestDetails, fetchGuests, guestsQueryKey } from "@/lib/api/guests"
 import { fetchUnits, unitsQueryKey } from "@/lib/api/units"
 import {
   createBookingSchema,
@@ -142,13 +142,21 @@ function CreateBookingForm({ onDone }: { onDone: () => void }) {
 
   const mutation = useMutation({
     mutationKey: createBookingMutationKey,
-    mutationFn: ({
+    mutationFn: async ({
       values,
       guest,
     }: {
       values: CreateBookingValues
       guest: Guest
-    }) => createBooking(toCreateBookingPayload(values, guest)),
+    }) => {
+      // Receptionists see masked guest PII in the list. Reveal the real
+      // contact details (audited) before creating the booking so the backend
+      // receives the actual phone/email rather than "***123".
+      const contactGuest = guest.pii_masked
+        ? await fetchGuestDetails(guest.guest_id, true)
+        : guest
+      return createBooking(toCreateBookingPayload(values, contactGuest))
+    },
     onSuccess: async (_, { guest }) => {
       // The booked room's status changes too, so refresh the units queries.
       await Promise.all([
