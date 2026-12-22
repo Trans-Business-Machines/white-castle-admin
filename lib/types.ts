@@ -327,7 +327,7 @@ export type BookingStatus =
  */
 export interface Booking {
   booking_id: string
-  /** Human-readable reference shown to guests, e.g. "WCM-JD11-4F2A9C". */
+  /** Human-readable reference shown to guests, e.g. "WCM-26-0001". */
   reference: string
   guest_id: string | null
   room_id: string

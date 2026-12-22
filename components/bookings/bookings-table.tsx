@@ -212,8 +212,8 @@ export function BookingsTable({
           <SearchInput
             value={search}
             onChange={handleSearchChange}
-            placeholder="Search by reference"
-            label={`Search ${config.plural} by reference`}
+            placeholder="Search by reference or number"
+            label={`Search ${config.plural} by reference or number`}
           />
         </div>
         <BookingsFilters
