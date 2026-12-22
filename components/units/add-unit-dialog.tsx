@@ -54,6 +54,7 @@ export function NewRoomDialog({ children }: PropsWithChildren) {
   // Set once the room is saved so a failed photo upload can be retried
   // without creating the room a second time.
   const [savedUnit, setSavedUnit] = useState<Unit | null>(null)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const queryClient = useQueryClient()
 
   const form = useForm<UnitType>({
@@ -77,7 +78,11 @@ export function NewRoomDialog({ children }: PropsWithChildren) {
       }
       if (values.photos.length > 0) {
         try {
-          await uploadUnitPhotos(unit.room_id, values.photos)
+          await uploadUnitPhotos(
+            unit.room_id,
+            values.photos,
+            setUploadProgress
+          )
         } catch (error) {
           throw new PhotoUploadError(error)
         }
@@ -90,6 +95,7 @@ export function NewRoomDialog({ children }: PropsWithChildren) {
       closeDialog()
     },
     onError: (error) => {
+      setUploadProgress(null)
       if (error instanceof PhotoUploadError) {
         setError("root", {
           message: `The room was saved, but the photos didn't upload: ${getApiErrorMessage(
@@ -118,6 +124,7 @@ export function NewRoomDialog({ children }: PropsWithChildren) {
   function closeDialog() {
     reset(emptyValues)
     setSavedUnit(null)
+    setUploadProgress(null)
     mutation.reset()
     setOpen(false)
   }
@@ -187,7 +194,11 @@ export function NewRoomDialog({ children }: PropsWithChildren) {
                 {mutation.isPending ? (
                   <span className="inline-flex items-center gap-2">
                     <Loader aria-hidden="true" className="animate-spin" />
-                    {savedUnit ? "Uploading photos" : "Saving"}
+                    {savedUnit
+                      ? uploadProgress != null
+                        ? `Uploading photos ${uploadProgress}%`
+                        : "Uploading photos"
+                      : "Saving"}
                   </span>
                 ) : savedUnit ? (
                   "Retry photo upload"

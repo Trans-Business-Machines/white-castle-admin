@@ -2,6 +2,11 @@ import { axiosInstance } from "@/lib/axios"
 import type { UnitPayload, UnitStatusPayload } from "@/lib/schemas/units"
 import type { Unit, UnitsOccupancyStats } from "@/lib/types"
 import { normalizeUnit } from "@/lib/units"
+import {
+  UPLOAD_IMAGE_PROFILES,
+  prepareImagesForUpload,
+  uploadProgressConfig,
+} from "@/lib/uploads"
 
 export const unitsQueryKey = ["units"] as const
 export const unitStatsQueryKey = ["units", "stats"] as const
@@ -123,14 +128,24 @@ export async function deleteUnit(roomId: string) {
  * POST /bookings/rooms/{id}/photos → uploads every picked photo in one
  * multipart request. The backend reads a repeated `files` field and caps a
  * room at `MAX_ROOM_PHOTOS` in total, so the caller deletes before it adds.
- * Photos are sent as picked.
+ * Photos are resized/compressed in the browser before sending.
  */
-export async function uploadUnitPhotos(roomId: string, files: File[]) {
+export async function uploadUnitPhotos(
+  roomId: string,
+  files: File[],
+  onProgress?: (percent: number) => void
+) {
+  onProgress?.(0)
+  const prepared = await prepareImagesForUpload(
+    files,
+    UPLOAD_IMAGE_PROFILES.photo
+  )
   const body = new FormData()
-  for (const file of files) body.append("files", file)
+  for (const file of prepared) body.append("files", file)
   await axiosInstance.post(
     `/bookings/rooms/${encodeURIComponent(roomId)}/photos`,
-    body
+    body,
+    uploadProgressConfig(onProgress)
   )
 }
 

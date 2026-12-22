@@ -303,6 +303,12 @@ export function CreateBookingFields({
         </Field>
       </div>
 
+      <p className="text-sm text-muted-foreground">
+        The room rate includes the first adult. Each additional adult is
+        charged the room&apos;s flat extra-person rate and counts toward its
+        maximum adult occupancy.
+      </p>
+
       <div className="grid gap-2">
         <Label htmlFor="booking-meal-plan" className={labelClassName}>
           Meal plan

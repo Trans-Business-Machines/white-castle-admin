@@ -55,8 +55,8 @@ export const ID_DOCUMENT_TYPES = [
 /** Largest ID document PDF the picker accepts; it's uploaded as picked. */
 export const ID_DOCUMENT_MAX_BYTES = 5 * 1024 * 1024
 
-/** Largest ID document image the picker accepts; it's uploaded as picked. */
-export const ID_IMAGE_MAX_BYTES = 10 * 1024 * 1024
+/** Largest ID document image the picker accepts; images are resized before upload. */
+export const ID_IMAGE_MAX_BYTES = 25 * 1024 * 1024
 
 /** Returns a message when `file` can't be uploaded as an ID document. */
 export function getIdDocumentError(file: File) {
@@ -66,7 +66,7 @@ export function getIdDocumentError(file: File) {
   if (file.type === "application/pdf") {
     if (file.size > ID_DOCUMENT_MAX_BYTES) return "Keep a PDF under 5 MB."
   } else if (file.size > ID_IMAGE_MAX_BYTES) {
-    return "Keep the image under 10 MB."
+    return "Keep the image under 25 MB."
   }
   return null
 }

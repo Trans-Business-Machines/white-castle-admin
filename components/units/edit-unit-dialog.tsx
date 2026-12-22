@@ -83,6 +83,7 @@ function EditUnitForm({ unit, onOpenChange }: EditUnitDialogProps) {
   // True once the PATCH succeeded, so a failed photo step can be retried
   // without sending the details a second time.
   const [detailsSaved, setDetailsSaved] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   // Existing photo URLs the user has ticked off but that are still on the
   // server, and the ones a save has actually deleted. Splitting them keeps
   // a partly-failed save honest: what went through disappears from the grid,
@@ -164,7 +165,11 @@ function EditUnitForm({ unit, onOpenChange }: EditUnitDialogProps) {
 
       if (values.photos.length > 0) {
         try {
-          await uploadUnitPhotos(unit.room_id, values.photos)
+          await uploadUnitPhotos(
+            unit.room_id,
+            values.photos,
+            setUploadProgress
+          )
         } catch (error) {
           throw new PhotoUploadError(error)
         }
@@ -177,6 +182,7 @@ function EditUnitForm({ unit, onOpenChange }: EditUnitDialogProps) {
       closeDialog()
     },
     onError: (error) => {
+      setUploadProgress(null)
       if (error instanceof PhotoRemovalError) {
         setError("root", {
           message: `The details were saved, but some photos couldn't be removed: ${getApiErrorMessage(
@@ -295,7 +301,11 @@ function EditUnitForm({ unit, onOpenChange }: EditUnitDialogProps) {
                 {mutation.isPending ? (
                   <span className="inline-flex items-center gap-2">
                     <Loader aria-hidden="true" className="animate-spin" />
-                    {detailsSaved ? "Updating photos" : "Saving"}
+                    {detailsSaved
+                      ? uploadProgress != null
+                        ? `Uploading photos ${uploadProgress}%`
+                        : "Updating photos"
+                      : "Saving"}
                   </span>
                 ) : detailsSaved ? (
                   "Retry photo changes"

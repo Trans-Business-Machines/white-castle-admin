@@ -1,6 +1,11 @@
 import { axiosInstance } from "@/lib/axios"
 import type { BlacklistPayload, GuestPayload } from "@/lib/schemas/guests"
 import type { Booking, Guest, GuestsStats, SignedFile } from "@/lib/types"
+import {
+  UPLOAD_IMAGE_PROFILES,
+  prepareImageForUpload,
+  uploadProgressConfig,
+} from "@/lib/uploads"
 export const guestsQueryKey = ["guests"] as const
 export const guestStatsQueryKey = ["guests", "stats"] as const
 export const guestQueryKey = (guestId: string) => ["guests", guestId] as const
@@ -60,14 +65,25 @@ export async function updateGuest(guestId: string, payload: GuestPayload) {
 /**
  * POST /guests/{id}/id-document → attaches the guest's ID scan (PNG, JPG or
  * PDF) as multipart `file`. The guest has to exist first, so the dialogs
- * save the details before they upload. The file is sent as picked.
+ * save the details before they upload. Images are compressed in the browser
+ * first; PDFs are sent untouched.
  */
-export async function uploadGuestIdDocument(guestId: string, file: File) {
+export async function uploadGuestIdDocument(
+  guestId: string,
+  file: File,
+  onProgress?: (percent: number) => void
+) {
+  onProgress?.(0)
+  const prepared = await prepareImageForUpload(
+    file,
+    UPLOAD_IMAGE_PROFILES.guestId
+  )
   const body = new FormData()
-  body.append("file", file)
+  body.append("file", prepared)
   await axiosInstance.post(
     `/guests/${encodeURIComponent(guestId)}/id-document`,
-    body
+    body,
+    uploadProgressConfig(onProgress)
   )
 }
 
@@ -110,10 +126,14 @@ export class IdDocumentUploadError extends Error {
  * saved. A failure is rethrown as `IdDocumentUploadError` so the dialog can
  * tell it apart from a failed save.
  */
-export async function uploadPickedIdDocument(guestId: string, files: File[]) {
+export async function uploadPickedIdDocument(
+  guestId: string,
+  files: File[],
+  onProgress?: (percent: number) => void
+) {
   if (files.length === 0) return
   try {
-    await uploadGuestIdDocument(guestId, files[0])
+    await uploadGuestIdDocument(guestId, files[0], onProgress)
   } catch (error) {
     throw new IdDocumentUploadError(error)
   }

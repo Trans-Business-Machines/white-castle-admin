@@ -16,10 +16,10 @@ export const EVIDENCE_TYPES = [
   "application/pdf",
 ] as const
 
-/** Largest proof image the picker accepts; it's uploaded as picked. */
-export const EVIDENCE_MAX_BYTES = 10 * 1024 * 1024
+/** Largest proof image the picker accepts; images are resized before upload. */
+export const EVIDENCE_MAX_BYTES = 25 * 1024 * 1024
 
-/** Largest proof PDF the picker accepts; it's uploaded as picked. */
+/** Largest proof PDF the picker accepts; PDFs are uploaded as picked. */
 export const EVIDENCE_PDF_MAX_BYTES = 5 * 1024 * 1024
 
 /** Returns a message when `file` can't be uploaded as proof of payment. */
@@ -30,7 +30,7 @@ export function getEvidenceError(file: File) {
   if (file.type === "application/pdf") {
     if (file.size > EVIDENCE_PDF_MAX_BYTES) return "Keep a PDF under 5 MB."
   } else if (file.size > EVIDENCE_MAX_BYTES) {
-    return "Keep the image under 10 MB."
+    return "Keep the image under 25 MB."
   }
   return null
 }

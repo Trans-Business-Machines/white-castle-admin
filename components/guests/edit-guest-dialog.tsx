@@ -119,6 +119,7 @@ function EditGuestForm({ guest, onOpenChange }: EditGuestDialogProps) {
   // Set once the details are saved so a failed upload can be retried
   // without patching the guest again.
   const [savedGuest, setSavedGuest] = useState<Guest | null>(null)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
 
   const form = useForm<GuestValues>({
     resolver: zodResolver(guestSchema),
@@ -138,7 +139,11 @@ function EditGuestForm({ guest, onOpenChange }: EditGuestDialogProps) {
         setSavedGuest(saved)
         queryClient.invalidateQueries({ queryKey: guestsQueryKey })
       }
-      await uploadPickedIdDocument(saved.guest_id, values.id_document)
+      await uploadPickedIdDocument(
+        saved.guest_id,
+        values.id_document,
+        setUploadProgress
+      )
       return saved
     },
     onSuccess: async (saved) => {
@@ -148,6 +153,7 @@ function EditGuestForm({ guest, onOpenChange }: EditGuestDialogProps) {
       onOpenChange(false)
     },
     onError: (error) => {
+      setUploadProgress(null)
       if (error instanceof IdDocumentUploadError) {
         setError("root", {
           message: `The details were saved, but the ID document didn't upload: ${getApiErrorMessage(
@@ -224,8 +230,14 @@ function EditGuestForm({ guest, onOpenChange }: EditGuestDialogProps) {
                 {mutation.isPending ? (
                   <span className="inline-flex items-center gap-2">
                     <Loader aria-hidden="true" className="animate-spin" />
-                    Saving
+                    {savedGuest
+                      ? uploadProgress != null
+                        ? `Uploading ${uploadProgress}%`
+                        : "Uploading ID"
+                      : "Saving"}
                   </span>
+                ) : savedGuest ? (
+                  "Retry ID upload"
                 ) : (
                   "Save changes"
                 )}

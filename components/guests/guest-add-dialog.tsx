@@ -57,6 +57,7 @@ export function NewGuestDialog({ children }: PropsWithChildren) {
   // Set once the guest is saved so a failed upload can be retried without
   // creating the guest a second time.
   const [savedGuest, setSavedGuest] = useState<Guest | null>(null)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
 
   const form = useForm<GuestValues>({
     resolver: zodResolver(guestSchema),
@@ -77,7 +78,11 @@ export function NewGuestDialog({ children }: PropsWithChildren) {
         setSavedGuest(saved)
         queryClient.invalidateQueries({ queryKey: guestsQueryKey })
       }
-      await uploadPickedIdDocument(saved.guest_id, values.id_document)
+      await uploadPickedIdDocument(
+        saved.guest_id,
+        values.id_document,
+        setUploadProgress
+      )
       return saved
     },
     onSuccess: async (guest) => {
@@ -86,6 +91,7 @@ export function NewGuestDialog({ children }: PropsWithChildren) {
       closeDialog()
     },
     onError: (error) => {
+      setUploadProgress(null)
       if (error instanceof IdDocumentUploadError) {
         setError("root", {
           message: `The guest was added, but the ID document didn't upload: ${getApiErrorMessage(
@@ -107,6 +113,7 @@ export function NewGuestDialog({ children }: PropsWithChildren) {
   function closeDialog() {
     reset(emptyValues)
     setSavedGuest(null)
+    setUploadProgress(null)
     mutation.reset()
     setOpen(false)
   }
@@ -175,8 +182,14 @@ export function NewGuestDialog({ children }: PropsWithChildren) {
                 {mutation.isPending ? (
                   <span className="inline-flex items-center gap-2">
                     <Loader aria-hidden="true" className="animate-spin" />
-                    Saving
+                    {savedGuest
+                      ? uploadProgress != null
+                        ? `Uploading ${uploadProgress}%`
+                        : "Uploading ID"
+                      : "Saving"}
                   </span>
+                ) : savedGuest ? (
+                  "Retry ID upload"
                 ) : (
                   "Add guest"
                 )}

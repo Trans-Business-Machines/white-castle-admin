@@ -1,5 +1,10 @@
 import { axiosInstance } from "@/lib/axios"
 import { downloadExcel, type ExportFilters } from "@/lib/api/files"
+import {
+  UPLOAD_IMAGE_PROFILES,
+  prepareImageForUpload,
+  uploadProgressConfig,
+} from "@/lib/uploads"
 import type {
   CompletePaymentParams,
   CreatePaymentPayload,
@@ -149,14 +154,25 @@ export async function deletePayment(paymentId: string) {
 /**
  * POST /payments/{id}/evidence → attaches proof of payment as multipart
  * `file`. The payment has to exist first, so the dialog saves the details
- * before it uploads. The image is sent as picked.
+ * before it uploads. Images are compressed in the browser first; PDFs are
+ * sent untouched.
  */
-export async function uploadPaymentEvidence(paymentId: string, file: File) {
+export async function uploadPaymentEvidence(
+  paymentId: string,
+  file: File,
+  onProgress?: (percent: number) => void
+) {
+  onProgress?.(0)
+  const prepared = await prepareImageForUpload(
+    file,
+    UPLOAD_IMAGE_PROFILES.paymentProof
+  )
   const body = new FormData()
-  body.append("file", file)
+  body.append("file", prepared)
   await axiosInstance.post(
     `/payments/${encodeURIComponent(paymentId)}/evidence`,
-    body
+    body,
+    uploadProgressConfig(onProgress)
   )
 }
 

@@ -78,6 +78,7 @@ function RecordPaymentForm({ onOpenChange }: RecordPaymentDialogProps) {
   // Set once the payment is saved so a failed upload can be retried without
   // recording the payment a second time.
   const [savedPayment, setSavedPayment] = useState<Payment | null>(null)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
 
   // Shares the bookings page's cache: the full list arrives from one fetch
   // and only the unpaid ones reach the picker.
@@ -115,7 +116,11 @@ function RecordPaymentForm({ onOpenChange }: RecordPaymentDialogProps) {
       }
       if (values.evidence.length > 0) {
         try {
-          await uploadPaymentEvidence(saved.payment_id, values.evidence[0])
+          await uploadPaymentEvidence(
+            saved.payment_id,
+            values.evidence[0],
+            setUploadProgress
+          )
         } catch (error) {
           throw new EvidenceUploadError(error)
         }
@@ -132,6 +137,7 @@ function RecordPaymentForm({ onOpenChange }: RecordPaymentDialogProps) {
       closeDialog()
     },
     onError: (error) => {
+      setUploadProgress(null)
       if (error instanceof EvidenceUploadError) {
         setError("root", {
           message: `The payment was recorded, but the proof didn't upload: ${getApiErrorMessage(
@@ -158,6 +164,7 @@ function RecordPaymentForm({ onOpenChange }: RecordPaymentDialogProps) {
    */
   function closeDialog() {
     reset(emptyPaymentValues)
+    setUploadProgress(null)
     onOpenChange(false)
   }
 
@@ -221,7 +228,11 @@ function RecordPaymentForm({ onOpenChange }: RecordPaymentDialogProps) {
                 {mutation.isPending ? (
                   <span className="inline-flex items-center gap-2">
                     <Loader aria-hidden="true" className="animate-spin" />
-                    {savedPayment ? "Uploading proof" : "Recording"}
+                    {savedPayment
+                      ? uploadProgress != null
+                        ? `Uploading proof ${uploadProgress}%`
+                        : "Uploading proof"
+                      : "Recording"}
                   </span>
                 ) : savedPayment ? (
                   "Retry proof upload"

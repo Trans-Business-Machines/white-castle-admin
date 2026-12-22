@@ -7,8 +7,8 @@ export const ROOM_PHOTO_TYPES = [
   "image/webp",
 ] as const
 
-/** Largest room photo the picker accepts; it's uploaded as picked. */
-export const ROOM_PHOTO_MAX_BYTES = 10 * 1024 * 1024
+/** Largest room photo the picker accepts; images are resized before upload. */
+export const ROOM_PHOTO_MAX_BYTES = 25 * 1024 * 1024
 
 export const MAX_ROOM_PHOTOS = 10
 
@@ -18,7 +18,7 @@ export function getRoomPhotoError(file: File) {
     return "Use a JPG, PNG or WebP image."
   }
   if (file.size > ROOM_PHOTO_MAX_BYTES) {
-    return "Keep the image under 10 MB."
+    return "Keep the image under 25 MB."
   }
   return null
 }

@@ -4,6 +4,11 @@ import type {
   HousekeepingTask,
   HousekeepingTaskStatus,
 } from "@/lib/types"
+import {
+  UPLOAD_IMAGE_PROFILES,
+  prepareImageForUpload,
+  uploadProgressConfig,
+} from "@/lib/uploads"
 
 export const housekeepingQueryKey = ["housekeeping"] as const
 export const housekeepingTasksQueryKey = (status?: HousekeepingTaskStatus) =>
@@ -47,13 +52,26 @@ export async function completeHousekeepingTask(taskId: string) {
 }
 
 /** POST /motel/housekeeping/{id}/photos → attaches a photo of the cleaned room. */
-export async function uploadHousekeepingPhoto(taskId: string, file: File) {
+export async function uploadHousekeepingPhoto(
+  taskId: string,
+  file: File,
+  onProgress?: (percent: number) => void
+) {
+  onProgress?.(0)
+  const prepared = await prepareImageForUpload(
+    file,
+    UPLOAD_IMAGE_PROFILES.photo
+  )
   const body = new FormData()
-  body.append("file", file)
+  body.append("file", prepared)
   const response = await axiosInstance.post<{
     task_id: string
     photo_url: string
-  }>(`/motel/housekeeping/${encodeURIComponent(taskId)}/photos`, body)
+  }>(
+    `/motel/housekeeping/${encodeURIComponent(taskId)}/photos`,
+    body,
+    uploadProgressConfig(onProgress)
+  )
   return response.data
 }
 
