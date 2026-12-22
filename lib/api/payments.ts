@@ -134,6 +134,18 @@ export async function rejectPayment(
   return response.data
 }
 
+/** DELETE /payments/{id} → permanently removes a payment (super admin only). */
+export async function deletePayment(paymentId: string) {
+  const response = await axiosInstance.delete<{
+    message: string
+    payment_id: string
+    booking_ref: string
+    booking_payment_status: string
+    booking_status_updated: boolean
+  }>(`/payments/${encodeURIComponent(paymentId)}`)
+  return response.data
+}
+
 /**
  * POST /payments/{id}/evidence → attaches proof of payment as multipart
  * `file`. The payment has to exist first, so the dialog saves the details

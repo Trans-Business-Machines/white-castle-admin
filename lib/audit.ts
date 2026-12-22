@@ -84,6 +84,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   ROOM_UPDATED: "Room updated",
   PAYMENT_VERIFIED: "Payment verified",
   PAYMENT_REJECTED: "Payment rejected",
+  PAYMENT_DELETED: "Payment deleted",
   GUEST_CREATED: "Guest created",
   GUEST_UPDATED: "Guest updated",
   GUEST_DELETED: "Guest deleted",
@@ -145,6 +146,7 @@ const AUDIT_ACTION_BADGES: Record<string, string> = {
   BOOKING_CANCELLED: DANGER_BADGE,
   BOOKING_DELETED: DANGER_BADGE,
   PAYMENT_REJECTED: DANGER_BADGE,
+  PAYMENT_DELETED: DANGER_BADGE,
   GUEST_DELETED: DANGER_BADGE,
   GUEST_BLACKLISTED: DANGER_BADGE,
   BOOKING_EXTENDED: CHANGE_BADGE,
@@ -215,7 +217,7 @@ export const AUDIT_SERVICES = [
   {
     value: "payments",
     label: "Payments",
-    actions: ["PAYMENT_VERIFIED", "PAYMENT_REJECTED"],
+    actions: ["PAYMENT_VERIFIED", "PAYMENT_REJECTED", "PAYMENT_DELETED"],
   },
   {
     value: "guests",

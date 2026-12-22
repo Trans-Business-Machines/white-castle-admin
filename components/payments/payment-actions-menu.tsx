@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { BadgeCheck, CircleX, EllipsisVertical, HandCoins } from "lucide-react"
+import { BadgeCheck, CircleX, EllipsisVertical, HandCoins, Trash2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { CompletePaymentDialog } from "@/components/payments/complete-payment-dialog"
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { bookingsQueryKey } from "@/lib/api/bookings"
 import { getApiErrorMessage } from "@/lib/api/errors"
-import { paymentsQueryKey, verifyPayment } from "@/lib/api/payments"
+import { deletePayment, paymentsQueryKey, verifyPayment } from "@/lib/api/payments"
 import { formatAmount } from "@/lib/format"
 import { getPaymentMethodLabel } from "@/lib/payments"
 import { hasPermission } from "@/lib/roles"
@@ -43,15 +43,16 @@ const DEPOSIT_TYPE = "deposit"
 function PaymentActionsMenu({ payment }: { payment: Payment }) {
   const queryClient = useQueryClient()
   const { user } = useAuth()
-  const [dialog, setDialog] = useState<"verify" | "reject" | "complete" | null>(
-    null
-  )
+  const [dialog, setDialog] = useState<
+    "verify" | "reject" | "complete" | "delete" | null
+  >(null)
 
   const isPending = payment.status.toLowerCase() === PENDING_STATUS
   const isDeposit = payment.payment_type.toLowerCase() === DEPOSIT_TYPE
   const canVerify = hasPermission(user?.permissions, "payments:verify")
   const canReject = hasPermission(user?.permissions, "payments:reject")
   const canComplete = hasPermission(user?.permissions, "payments:create")
+  const canDelete = hasPermission(user?.permissions, "payments:delete")
 
   const verify = useMutation({
     mutationFn: () => verifyPayment(payment.payment_id),
@@ -66,12 +67,34 @@ function PaymentActionsMenu({ payment }: { payment: Payment }) {
     },
   })
 
+  const remove = useMutation({
+    mutationFn: () => deletePayment(payment.payment_id),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: paymentsQueryKey }),
+        queryClient.invalidateQueries({ queryKey: bookingsQueryKey }),
+      ])
+      toast.success(`The payment on ${payment.booking_ref} was deleted.`)
+      setDialog(null)
+    },
+  })
+
   function openVerify() {
     verify.reset()
     setDialog("verify")
   }
 
-  if (!canVerify && !canReject && !(isDeposit && canComplete)) {
+  function openDelete() {
+    remove.reset()
+    setDialog("delete")
+  }
+
+  if (
+    !canVerify &&
+    !canReject &&
+    !(isDeposit && canComplete) &&
+    !canDelete
+  ) {
     return <span className="text-muted-foreground">—</span>
   }
 
@@ -120,6 +143,20 @@ function PaymentActionsMenu({ payment }: { payment: Payment }) {
               <DropdownMenuItem onSelect={() => setDialog("complete")}>
                 <HandCoins aria-hidden="true" />
                 Complete payment
+              </DropdownMenuItem>
+            </>
+          ) : null}
+          {canDelete ? (
+            <>
+              {canVerify || canReject || (isDeposit && canComplete) ? (
+                <DropdownMenuSeparator />
+              ) : null}
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={openDelete}
+              >
+                <Trash2 aria-hidden="true" />
+                Delete payment
               </DropdownMenuItem>
             </>
           ) : null}
@@ -179,6 +216,40 @@ function PaymentActionsMenu({ payment }: { payment: Payment }) {
           payment={payment}
           open={dialog === "complete"}
           onOpenChange={(open) => setDialog(open ? "complete" : null)}
+        />
+      ) : null}
+
+      {canDelete ? (
+        <ConfirmDialog
+          open={dialog === "delete"}
+          onOpenChange={(open) => {
+            if (!open) remove.reset()
+            setDialog(open ? "delete" : null)
+          }}
+          title={`Delete payment on ${payment.booking_ref}?`}
+          description={
+            <>
+              This permanently deletes the{" "}
+              {formatAmount(payment.amount, payment.currency)}{" "}
+              {getPaymentMethodLabel(payment.method)} payment
+              {payment.reference ? ` (${payment.reference})` : ""} and any
+              attached proof. The booking&apos;s payment status will be
+              recalculated. This action is not reversible.
+            </>
+          }
+          confirmLabel="Delete payment"
+          pendingLabel="Deleting"
+          destructive
+          isPending={remove.isPending}
+          error={
+            remove.isError
+              ? getApiErrorMessage(
+                  remove.error,
+                  "We couldn't delete this payment. Try again."
+                )
+              : null
+          }
+          onConfirm={() => remove.mutate()}
         />
       ) : null}
     </>
