@@ -113,7 +113,8 @@ function CreateBookingCta() {
             Create a booking
           </DialogTitle>
           <DialogDescription>
-            Book a room for a guest already on record.
+            Book a room for a guest already on record. Staff bookings are
+            approved automatically and skip the Requests queue.
           </DialogDescription>
         </DialogHeader>
 

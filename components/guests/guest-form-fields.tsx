@@ -88,7 +88,10 @@ export function GuestFormFields({
         {/* Email */}
         <div className="grid gap-2">
           <Label htmlFor="guest-email" className={labelClassName}>
-            Email
+            Email{" "}
+            <span className="font-normal text-muted-foreground normal-case">
+              (optional)
+            </span>
           </Label>
           <Input
             id="guest-email"

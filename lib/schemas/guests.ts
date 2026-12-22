@@ -79,7 +79,16 @@ export const guestSchema = z.object({
     .trim()
     .min(2, "Enter the guest's full name.")
     .max(255, "Keep the name under 255 characters."),
-  email: z.email("Enter a valid email address."),
+  email: z
+    .string()
+    .trim()
+    .max(255, "Keep the email under 255 characters.")
+    .refine(
+      (value) =>
+        value.trim() === "" ||
+        z.email().safeParse(value.trim().toLowerCase()).success,
+      "Enter a valid email address."
+    ),
   phone: z
     .string()
     .trim()
@@ -129,7 +138,7 @@ export type GuestValues = z.infer<typeof guestSchema>
 export function toGuestPayload(values: GuestValues) {
   return {
     full_name: values.full_name.trim(),
-    email: values.email.trim().toLowerCase(),
+    email: values.email.trim().toLowerCase() || null,
     phone: values.phone.trim(),
     national_id: values.national_id.trim(),
     id_type: values.id_type,
