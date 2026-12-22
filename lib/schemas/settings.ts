@@ -5,7 +5,7 @@ export type SettingInputKind =
   "time" | "percentage" | "count" | "email" | "emails" | "digits" | "text"
 
 /** Keys whose value is a comma-separated list of addresses. */
-const EMAIL_LIST_KEYS = new Set(["catering_email"])
+const EMAIL_LIST_KEYS = new Set(["catering_email", "finance_email"])
 
 /** Keys that hold a number made of digits only, e.g. a paybill. */
 const DIGIT_KEYS = new Set(["mpesa_paybill"])
