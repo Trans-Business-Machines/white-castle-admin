@@ -30,6 +30,39 @@ export async function fetchRoomTypes(): Promise<RoomTypeDefault[]> {
   return response.data
 }
 
+export interface RoomTypeRatesPayload {
+  base_rate: number
+  bb_rate: number
+  hb_rate: number
+  fb_rate: number
+  base_rate_usd: number
+  bb_rate_usd: number
+  hb_rate_usd: number
+  fb_rate_usd: number
+  apply_to_rooms: boolean
+}
+
+export interface UpdateRoomTypeResponse {
+  room_type: RoomTypeDefault
+  rooms_updated: number
+  message: string
+}
+
+/**
+ * PATCH /bookings/room-types/{type} → updates a default rate card and,
+ * with `apply_to_rooms`, bulk-updates every room of that type.
+ */
+export async function updateRoomType(
+  type: string,
+  payload: RoomTypeRatesPayload
+) {
+  const response = await axiosInstance.patch<UpdateRoomTypeResponse>(
+    `/bookings/room-types/${encodeURIComponent(type)}`,
+    payload
+  )
+  return response.data
+}
+
 /** GET /bookings/rooms → every room on the property. */
 export async function fetchUnits() {
   const response = await axiosInstance.get<Unit[]>("/bookings/rooms")

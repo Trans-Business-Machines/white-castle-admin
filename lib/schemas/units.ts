@@ -141,6 +141,21 @@ export const unitStatusSchema = z.object({
 
 export type UnitStatusValues = z.infer<typeof unitStatusSchema>
 
+/** The eight rates on a room type's default rate card. */
+export const roomTypeRatesSchema = z.object({
+  base_rate: rateField("Bed Only rate (KES)"),
+  bb_rate: rateField("Bed & Breakfast rate (KES)"),
+  hb_rate: rateField("Half Board rate (KES)"),
+  fb_rate: rateField("Full Board rate (KES)"),
+  base_rate_usd: rateField("Bed Only rate (USD)"),
+  bb_rate_usd: rateField("Bed & Breakfast rate (USD)"),
+  hb_rate_usd: rateField("Half Board rate (USD)"),
+  fb_rate_usd: rateField("Full Board rate (USD)"),
+  apply_to_rooms: z.boolean(),
+})
+
+export type RoomTypeRatesValues = z.infer<typeof roomTypeRatesSchema>
+
 /** Body for `PATCH /bookings/rooms/{id}` when only the status changes. */
 export function toUnitStatusPayload(values: UnitStatusValues, userId: string) {
   return {
