@@ -5,8 +5,10 @@ import type {
   BookingQuotePayload,
   CancelBookingPayload,
   CreateBookingPayload,
+  CreateGroupBookingPayload,
   ExtendBookingPayload,
   ExtraPersonsPayload,
+  GroupQuotePayload,
   Guest,
   MealPlan,
   RejectBookingPayload,
@@ -195,6 +197,163 @@ export function toBookingQuotePayload(
       : 0,
     meal_plan: values.meal_plan,
     currency: values.currency,
+  }
+}
+
+const groupRoomSchema = z.object({
+  room_id: z.string().min(1, "Choose a room."),
+  adults: occupantCount("adults", 1, "At least one adult must stay."),
+  children_under_5: occupantCount(
+    "children under 5",
+    0,
+    "Can't be negative."
+  ),
+  children_6_to_12: occupantCount(
+    "children aged 6–12",
+    0,
+    "Can't be negative."
+  ),
+  guest_name: z
+    .string()
+    .trim()
+    .max(255, "Keep the room guest name under 255 characters."),
+})
+
+export const createGroupBookingSchema = z
+  .object({
+    company_name: z
+      .string()
+      .trim()
+      .min(2, "Enter the company or group name.")
+      .max(255, "Keep the company name under 255 characters."),
+    contact_name: z
+      .string()
+      .trim()
+      .min(2, "Enter the contact person.")
+      .max(255, "Keep the contact name under 255 characters."),
+    contact_phone: z
+      .string()
+      .trim()
+      .min(7, "Enter the contact phone number.")
+      .max(30, "Keep the phone number under 30 characters."),
+    contact_email: z
+      .string()
+      .trim()
+      .max(255, "Keep the email under 255 characters.")
+      .refine(
+        (value) => !value || /^\S+@\S+\.\S+$/.test(value),
+        "Enter a valid email address."
+      ),
+    check_in_date: dateField("Pick a check-in date.").refine(
+      (value) => value === null || !isBefore(value, startOfToday()),
+      "Check-in can't be in the past."
+    ),
+    check_out_date: dateField("Pick a check-out date."),
+    meal_plan: z.enum(mealPlanValues, { error: "Choose a meal plan." }),
+    currency: z.enum(currencyValues, { error: "Choose a currency." }),
+    special_requests: z
+      .string()
+      .trim()
+      .max(1000, "Keep special requests under 1000 characters."),
+    rooms: z
+      .array(groupRoomSchema)
+      .min(1, "Choose at least one room for the group.")
+      .max(200, "A group booking can include at most 200 rooms."),
+  })
+  .refine(
+    (values) =>
+      !values.check_in_date ||
+      !values.check_out_date ||
+      isAfter(values.check_out_date, values.check_in_date),
+    {
+      message: "Check-out must be after check-in.",
+      path: ["check_out_date"],
+    }
+  )
+  .superRefine((values, ctx) => {
+    const seen = new Set<string>()
+    values.rooms.forEach((room, index) => {
+      if (seen.has(room.room_id)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Each room can only be selected once.",
+          path: ["rooms", index, "room_id"],
+        })
+      }
+      seen.add(room.room_id)
+    })
+  })
+
+export type CreateGroupBookingValues = z.infer<typeof createGroupBookingSchema>
+
+export const emptyGroupBookingValues: CreateGroupBookingValues = {
+  company_name: "",
+  contact_name: "",
+  contact_phone: "",
+  contact_email: "",
+  check_in_date: null,
+  check_out_date: null,
+  meal_plan: DEFAULT_MEAL_PLAN,
+  currency: DEFAULT_CURRENCY,
+  special_requests: "",
+  rooms: [],
+}
+
+export function toGroupQuotePayload(
+  values: CreateGroupBookingValues
+): GroupQuotePayload | null {
+  if (
+    !values.check_in_date ||
+    !values.check_out_date ||
+    !isAfter(values.check_out_date, values.check_in_date) ||
+    values.rooms.length === 0
+  ) {
+    return null
+  }
+  if (
+    values.rooms.some(
+      (room) =>
+        ![
+          room.adults,
+          room.children_under_5,
+          room.children_6_to_12,
+        ].every(Number.isInteger) ||
+        room.adults < 1 ||
+        room.children_under_5 < 0 ||
+        room.children_6_to_12 < 0
+    )
+  ) {
+    return null
+  }
+  const ids = values.rooms.map((room) => room.room_id)
+  if (new Set(ids).size !== ids.length) return null
+  return {
+    check_in_date: toIsoDate(values.check_in_date),
+    check_out_date: toIsoDate(values.check_out_date),
+    meal_plan: values.meal_plan,
+    currency: values.currency,
+    rooms: values.rooms.map((room) => ({
+      room_id: room.room_id,
+      adults: room.adults,
+      children_under_5: room.children_under_5,
+      children_6_to_12: room.children_6_to_12,
+      guest_name: room.guest_name.trim() || undefined,
+    })),
+  }
+}
+
+export function toCreateGroupBookingPayload(
+  values: CreateGroupBookingValues
+): CreateGroupBookingPayload {
+  const quote = toGroupQuotePayload(values)
+  if (!quote) throw new Error("A valid group booking is required.")
+  return {
+    ...quote,
+    company_name: values.company_name.trim(),
+    contact_name: values.contact_name.trim(),
+    contact_phone: values.contact_phone.trim(),
+    contact_email: values.contact_email.trim() || undefined,
+    special_requests: values.special_requests.trim() || undefined,
   }
 }
 

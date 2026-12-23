@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { cn } from "cn"
@@ -285,7 +286,17 @@ export function BookingsTable({
                 onFocus={() => prefetchBooking(booking.booking_id)}
               >
                 <TableCell className="px-4 font-mono text-sm font-semibold text-foreground">
-                  {booking.reference}
+                  <div className="flex flex-col">
+                    <span>{booking.reference}</span>
+                    {booking.group_id && booking.group_reference ? (
+                      <Link
+                        href={`/bookings/groups/${booking.group_id}`}
+                        className="font-sans text-xs font-normal text-brand-azure underline-offset-4 hover:underline"
+                      >
+                        Group {booking.group_reference}
+                      </Link>
+                    ) : null}
+                  </div>
                 </TableCell>
                 <TableCell className="px-4">
                   <div className="flex flex-col">

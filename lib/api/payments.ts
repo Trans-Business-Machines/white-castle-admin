@@ -7,7 +7,9 @@ import {
 } from "@/lib/uploads"
 import type {
   CompletePaymentParams,
+  CreateGroupPaymentPayload,
   CreatePaymentPayload,
+  GroupPaymentActionResponse,
   Payment,
   PaymentStats,
   RejectPaymentPayload,
@@ -62,6 +64,51 @@ export const bookingPaymentsQueryKey = (bookingId: string) =>
 export async function fetchBookingPayments(bookingId: string) {
   const response = await axiosInstance.get<Payment[]>(
     `/payments/booking/${encodeURIComponent(bookingId)}`
+  )
+  return response.data
+}
+
+/** Payments allocated to all rooms of one group booking. */
+export const groupPaymentsQueryKey = (groupId: string) =>
+  ["payments", "group", groupId] as const
+
+/** GET /payments/group/{group_id} → payment allocations for a group. */
+export async function fetchGroupPayments(groupId: string) {
+  const response = await axiosInstance.get<Payment[]>(
+    `/payments/group/${encodeURIComponent(groupId)}`
+  )
+  return response.data
+}
+
+/** POST /payments/group/{group_id} → one company payment split across rooms. */
+export async function createGroupPayment(
+  groupId: string,
+  payload: CreateGroupPaymentPayload
+) {
+  const response = await axiosInstance.post<GroupPaymentActionResponse>(
+    `/payments/group/${encodeURIComponent(groupId)}`,
+    payload
+  )
+  return response.data
+}
+
+/** PATCH /payments/group-payment/{id}/verify → verifies all allocations. */
+export async function verifyGroupPayment(groupPaymentId: string) {
+  const response = await axiosInstance.patch<GroupPaymentActionResponse>(
+    `/payments/group-payment/${encodeURIComponent(groupPaymentId)}/verify`,
+    {}
+  )
+  return response.data
+}
+
+/** PATCH /payments/group-payment/{id}/reject → rejects pending allocations. */
+export async function rejectGroupPayment(
+  groupPaymentId: string,
+  payload: RejectPaymentPayload
+) {
+  const response = await axiosInstance.patch<GroupPaymentActionResponse>(
+    `/payments/group-payment/${encodeURIComponent(groupPaymentId)}/reject`,
+    payload
   )
   return response.data
 }

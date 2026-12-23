@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import Link from "next/link"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { PaymentActionsMenu } from "@/components/payments/payment-actions-menu"
@@ -150,7 +151,17 @@ export function PaymentsTable() {
                 )}
               >
                 <TableCell className="px-4 font-mono text-sm font-semibold text-foreground">
-                  {payment.booking_ref}
+                  <div className="flex flex-col">
+                    <span>{payment.booking_ref}</span>
+                    {payment.group_id && payment.group_ref ? (
+                      <Link
+                        href={`/bookings/groups/${payment.group_id}`}
+                        className="font-sans text-xs font-normal text-brand-azure underline-offset-4 hover:underline"
+                      >
+                        Group {payment.group_ref}
+                      </Link>
+                    ) : null}
+                  </div>
                 </TableCell>
                 <TableCell className="px-4 font-mono">
                   {formatAmount(payment.amount, payment.currency)}

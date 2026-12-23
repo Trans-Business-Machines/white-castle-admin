@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import type { ComponentType, ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
@@ -237,6 +238,14 @@ function BookingDetails({ bookingId }: { bookingId: string }) {
                 {formatDate(booking.check_in_date)} to{" "}
                 {formatDate(booking.check_out_date)}
               </span>
+              {booking.group_id && booking.group_reference ? (
+                <Link
+                  href={`/bookings/groups/${booking.group_id}`}
+                  className="font-semibold text-brand-azure underline-offset-4 hover:underline"
+                >
+                  Group {booking.group_reference}
+                </Link>
+              ) : null}
             </div>
           </div>
 

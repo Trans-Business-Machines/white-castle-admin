@@ -202,6 +202,110 @@ export interface BookingQuotePayload {
   currency: BookingCurrency
 }
 
+/** One room allocation in a company/group booking. */
+export interface GroupRoomInput {
+  room_id: string
+  adults: number
+  children_under_5: number
+  children_6_to_12: number
+  guest_name?: string
+}
+
+/** Body for `POST /bookings/groups/quote` (no company details, creates nothing). */
+export interface GroupQuotePayload {
+  check_in_date: string
+  check_out_date: string
+  meal_plan: MealPlan
+  currency: BookingCurrency
+  rooms: GroupRoomInput[]
+}
+
+/** Body for `POST /bookings/groups/create`. */
+export interface CreateGroupBookingPayload extends GroupQuotePayload {
+  company_name: string
+  contact_name: string
+  contact_phone: string
+  contact_email?: string
+  special_requests?: string
+}
+
+/** One room's price breakdown inside a group quote. */
+export interface GroupRoomQuote extends BookingQuote {
+  guest_name?: string
+}
+
+/** Response of `POST /bookings/groups/quote`. */
+export interface GroupQuote {
+  check_in_date: string
+  check_out_date: string
+  nights: number
+  meal_plan: MealPlan | string
+  currency: BookingCurrency | string
+  room_count: number
+  total_adults: number
+  total_children: number
+  total_guests: number
+  rooms: GroupRoomQuote[]
+  deposit_percentage: number
+  total_amount: number
+  deposit_amount: number
+  balance_amount: number
+}
+
+/** A group/company booking summary row (`GET /bookings/groups/list`). */
+export interface BookingGroupSummary {
+  group_id: string
+  reference: string
+  company_name: string
+  contact_name: string
+  contact_email: string | null
+  contact_phone: string
+  check_in_date: string
+  check_out_date: string
+  nights: number
+  meal_plan: MealPlan | string
+  currency: BookingCurrency | string
+  special_requests?: string | null
+  total_amount: number
+  deposit_amount: number
+  paid_amount: number
+  balance_amount: number
+  payment_status: string
+  room_count: number
+  created_by?: string | null
+  created_at: string
+  updated_at?: string
+}
+
+/** A group booking with its linked room bookings (`GET /bookings/groups/{id}`). */
+export interface BookingGroup extends BookingGroupSummary {
+  bookings: Array<Booking & { room_number?: string; room_type?: string; paid_amount?: number }>
+}
+
+/** Body for `POST /payments/group/{group_id}`. */
+export interface CreateGroupPaymentPayload {
+  amount: number
+  method: PaymentMethod
+  reference?: string
+  payment_type: "deposit" | "full_payment"
+  notes?: string
+}
+
+/** Response of a group payment create/verify/reject action. */
+export interface GroupPaymentActionResponse {
+  group_payment_id: string
+  group_id?: string
+  group_ref?: string
+  amount?: number
+  currency?: string
+  method?: string
+  reference?: string | null
+  payment_type?: string
+  notes?: string | null
+  status: string
+  payments: Payment[]
+}
+
 /** Configurable child-room pricing policy from `GET /bookings/child-policy`. */
 export interface ChildPolicy {
   child_room_rate_percentage: number
@@ -415,6 +519,13 @@ export interface Booking {
   child_room_total?: number
   child_room_number?: string | null
   child_room_type?: string | null
+  /** Company/group booking this room belongs to, if any. */
+  group_id?: string | null
+  group_reference?: string | null
+  /** Room number/type and verified paid amount returned by group detail. */
+  room_number?: string
+  room_type?: string
+  paid_amount?: number
   special_requests: string | null
   status: BookingStatus | string
   payment_status: string
@@ -567,6 +678,10 @@ export interface Payment {
   verified_by: string | null
   verified_at: string | null
   rejection_reason: string | null
+  /** Set on allocations created by a group/company payment. */
+  group_id?: string | null
+  group_ref?: string | null
+  group_payment_id?: string | null
   created_at: string
   updated_at: string | null
 }

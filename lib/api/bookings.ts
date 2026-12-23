@@ -5,16 +5,21 @@ import type {
   BbList,
   Booking,
   BookingsOccupancyStats,
+  BookingGroup,
+  BookingGroupSummary,
   BookingQuote,
   BookingQuotePayload,
   CancelBookingPayload,
   CheckInBookingPayload,
   ChildPolicy,
   CreateBookingPayload,
+  CreateGroupBookingPayload,
   ExtendBookingPayload,
   ExtendBookingResponse,
   ExtraPersonsPayload,
   ExtraPersonsResponse,
+  GroupQuote,
+  GroupQuotePayload,
   RejectBookingPayload,
 } from "@/lib/types"
 
@@ -126,6 +131,49 @@ export async function createBooking(payload: CreateBookingPayload) {
 export async function quoteBooking(payload: BookingQuotePayload) {
   const response = await axiosInstance.post<BookingQuote>(
     "/bookings/quote",
+    payload
+  )
+  return response.data
+}
+
+export const groupsQueryKey = ["bookings", "groups"] as const
+export const groupsListQueryKey = (query: string) =>
+  ["bookings", "groups", "list", query] as const
+export const groupQueryKey = (groupId: string) =>
+  ["bookings", "groups", groupId] as const
+export const groupQuoteQueryKey = (payload: GroupQuotePayload | null) =>
+  ["bookings", "group-quote", payload] as const
+
+/** GET /bookings/groups/list → company/group bookings, newest first. */
+export async function fetchGroupBookings(query = "") {
+  const response = await axiosInstance.get<BookingGroupSummary[]>(
+    "/bookings/groups/list",
+    { params: query.trim() ? { query: query.trim() } : undefined }
+  )
+  return response.data
+}
+
+/** GET /bookings/groups/{id} → a group booking and its linked room bookings. */
+export async function fetchGroupBooking(groupId: string) {
+  const response = await axiosInstance.get<BookingGroup>(
+    `/bookings/groups/${encodeURIComponent(groupId)}`
+  )
+  return response.data
+}
+
+/** POST /bookings/groups/quote → price breakdown for a multi-room group. */
+export async function quoteGroupBooking(payload: GroupQuotePayload) {
+  const response = await axiosInstance.post<GroupQuote>(
+    "/bookings/groups/quote",
+    payload
+  )
+  return response.data
+}
+
+/** POST /bookings/groups/create → creates a group booking and linked rooms. */
+export async function createGroupBooking(payload: CreateGroupBookingPayload) {
+  const response = await axiosInstance.post<BookingGroup>(
+    "/bookings/groups/create",
     payload
   )
   return response.data
