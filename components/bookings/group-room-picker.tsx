@@ -7,7 +7,6 @@ import { isRoomBookable } from "@/components/bookings/room-select"
 import { Button } from "@/components/ui/button"
 import {
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -47,10 +46,27 @@ export function GroupRoomPicker({
   className,
 }: GroupRoomPickerProps) {
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
   const selectedSet = new Set(selectedIds)
+  const term = query.trim().toLowerCase()
+  const visibleRooms = (rooms ?? []).filter((room) => {
+    if (!term) return true
+    return [
+      room.room_number,
+      getRoomTypeLabel(room.room_type),
+      humanizeSlug(room.status),
+    ].some((text) => text.toLowerCase().includes(term))
+  })
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setQuery("")
+      }}
+      modal
+    >
       <PopoverTrigger asChild>
         <Button
           id={id}
@@ -81,12 +97,18 @@ export function GroupRoomPicker({
         align="start"
         className="w-(--radix-popover-trigger-width) p-0"
       >
-        <Command>
-          <CommandInput placeholder="Search room number or type" />
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder="Search room number or type"
+            value={query}
+            onValueChange={setQuery}
+          />
           <CommandList className="max-h-72">
-            <CommandEmpty>No room found.</CommandEmpty>
+            {visibleRooms.length === 0 ? (
+              <p className="py-6 text-center text-sm">No room found.</p>
+            ) : null}
             <CommandGroup>
-              {rooms?.map((room) => {
+              {visibleRooms.map((room) => {
                 const bookable = isRoomBookable(room)
                 const selected = selectedSet.has(room.room_id)
                 return (

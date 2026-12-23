@@ -6,7 +6,6 @@ import { ChevronsUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -76,12 +75,37 @@ export function RoomSelect({
   noneLabel,
 }: RoomSelectProps) {
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
   const selected = rooms?.find((room) => room.room_id === value)
+  const term = query.trim().toLowerCase()
+  const matches = (text: string) => text.toLowerCase().includes(term)
+  const visibleRooms = (rooms ?? []).filter((room) =>
+    !term
+      ? true
+      : [
+          room.room_number,
+          getRoomTypeLabel(room.room_type),
+          humanizeSlug(room.status),
+        ].some(matches)
+  )
+  const showNone =
+    Boolean(noneLabel) &&
+    (!term ||
+      matches(noneLabel ?? "") ||
+      matches("No separate room") ||
+      matches("No separate child room"))
 
   return (
     // `modal` keeps wheel scrolling inside the list working when the
     // combobox is rendered inside a Dialog.
-    <Popover open={open} onOpenChange={setOpen} modal>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setQuery("")
+      }}
+      modal
+    >
       <PopoverTrigger asChild>
         <Button
           id={id}
@@ -114,12 +138,18 @@ export function RoomSelect({
         align="start"
         className="w-(--radix-popover-trigger-width) p-0"
       >
-        <Command>
-          <CommandInput placeholder="Search room number or type" />
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder="Search room number or type"
+            value={query}
+            onValueChange={setQuery}
+          />
           <CommandList>
-            <CommandEmpty>No room found.</CommandEmpty>
+            {visibleRooms.length === 0 && !showNone ? (
+              <p className="py-6 text-center text-sm">No room found.</p>
+            ) : null}
             <CommandGroup>
-              {noneLabel ? (
+              {showNone && noneLabel ? (
                 <CommandItem
                   value="__none__"
                   keywords={["none", "no room", noneLabel]}
@@ -127,12 +157,13 @@ export function RoomSelect({
                   onSelect={() => {
                     onChange("")
                     setOpen(false)
+                    setQuery("")
                   }}
                 >
                   <span className="truncate">{noneLabel}</span>
                 </CommandItem>
               ) : null}
-              {rooms?.map((room) => (
+              {visibleRooms.map((room) => (
                 <CommandItem
                   key={room.room_id}
                   value={room.room_number}
@@ -146,6 +177,7 @@ export function RoomSelect({
                   onSelect={() => {
                     onChange(room.room_id)
                     setOpen(false)
+                    setQuery("")
                   }}
                 >
                   <span className="flex min-w-0 flex-col">
