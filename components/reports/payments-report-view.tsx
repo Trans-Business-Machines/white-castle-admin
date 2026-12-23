@@ -242,7 +242,7 @@ function PaymentsReportTable({ filters }: { filters: PaymentsReportFilters }) {
         <SearchInput
           value={search}
           onChange={handleSearchChange}
-          placeholder="Search booking or transaction reference"
+          placeholder="Search booking, group or transaction reference"
           label="Search the payments report"
         />
         <ReportTableFilter
@@ -299,12 +299,22 @@ function PaymentsReportTable({ filters }: { filters: PaymentsReportFilters }) {
               return (
                 <TableRow key={payment.payment_id} className="h-14">
                   <TableCell className="px-4">
-                    <Link
-                      href={getBookingHref(payment.booking_id)}
-                      className="font-mono text-sm font-semibold text-foreground underline-offset-4 hover:text-brand-azure hover:underline"
-                    >
-                      {payment.booking_ref}
-                    </Link>
+                    <div className="grid">
+                      <Link
+                        href={getBookingHref(payment.booking_id)}
+                        className="font-mono text-sm font-semibold text-foreground underline-offset-4 hover:text-brand-azure hover:underline"
+                      >
+                        {payment.booking_ref}
+                      </Link>
+                      {payment.group_id && payment.group_ref ? (
+                        <Link
+                          href={`/bookings/groups/${payment.group_id}`}
+                          className="text-xs font-normal text-brand-azure underline-offset-4 hover:underline"
+                        >
+                          Group {payment.group_ref}
+                        </Link>
+                      ) : null}
+                    </div>
                   </TableCell>
                   <TableCell className="px-4 text-right font-mono text-foreground tabular-nums">
                     {formatAmount(payment.amount, payment.currency)}

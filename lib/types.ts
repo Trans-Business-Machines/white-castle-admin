@@ -522,6 +522,7 @@ export interface Booking {
   /** Company/group booking this room belongs to, if any. */
   group_id?: string | null
   group_reference?: string | null
+  group_company_name?: string | null
   /** Room number/type and verified paid amount returned by group detail. */
   room_number?: string
   room_type?: string
@@ -774,6 +775,10 @@ export interface BookingsReport {
     total_revenue_kes: number
     total_revenue_usd: number
     total_children_charges: number
+    /** Room bookings that belong to a company/group booking. */
+    group_bookings: number
+    /** Distinct company/group bookings represented in this report. */
+    groups: number
   }
   bookings: BookingsReportBooking[]
 }
@@ -845,6 +850,12 @@ export interface PaymentsReport {
     verified: PaymentTally
     pending: PaymentTally
     rejected: PaymentTally
+    /** Group payment allocations: one company payment split over rooms. */
+    group_payments?: {
+      batches: number
+      allocations: number
+      amount: number
+    }
   }
   by_method: {
     mpesa: PaymentTally

@@ -54,7 +54,7 @@ export const REPORT_TYPES: readonly ReportType[] = [
     slug: "bookings",
     title: "Bookings",
     description:
-      "Full bookings report filterable by date, status, room type, meal plan. Includes summary counts and totals.",
+      "Full bookings report filterable by date, status, room type, meal plan. Includes company/group rooms, summary counts and totals.",
     icon: CalendarRange,
   },
   {
@@ -89,7 +89,7 @@ export const REPORT_TYPES: readonly ReportType[] = [
     slug: "payments",
     title: "Payments",
     description:
-      "Payments report all payments filterable by date, status, method. Breakdown by M-Pesa vs cash, verified vs pending vs rejected.",
+      "Payments report all payments filterable by date, status, method. Group payments are split per room allocation with the group reference; breakdown by M-Pesa vs cash and verification status.",
     icon: Wallet,
   },
 ]
@@ -325,6 +325,18 @@ export const BOOKINGS_REPORT_STAT_CARDS: ReadonlyArray<{
     titleClassName: "text-amber-700 dark:text-amber-300",
     format: formatCount,
   },
+  {
+    key: "group_bookings",
+    title: "Group rooms",
+    label: (summary) => {
+      const groups = summary.groups
+      return typeof groups === "number" && Number.isFinite(groups)
+        ? `${formatCount(groups)} company group${groups === 1 ? "" : "s"}`
+        : "company / group rooms"
+    },
+    titleClassName: "text-teal-700 dark:text-teal-300",
+    format: formatCount,
+  },
 ]
 
 /** The cards to show for a report filtered to `currency` ("" = both). */
@@ -374,9 +386,13 @@ export function matchesBookingsReportSearch(
 ) {
   const term = search.trim().toLowerCase()
   if (!term) return true
-  return [booking.reference, booking.guest_name, booking.guest_email].some(
-    (value) => value?.toLowerCase().includes(term)
-  )
+  return [
+    booking.reference,
+    booking.group_reference,
+    booking.group_company_name,
+    booking.guest_name,
+    booking.guest_email,
+  ].some((value) => value?.toLowerCase().includes(term))
 }
 
 /** A stat card's content, worked out from a report. */
@@ -566,7 +582,7 @@ export function formatPaymentCount(count: number) {
 export function getPaymentsReportStatCards(
   summary: PaymentsReport["summary"]
 ): ReportStatCard[] {
-  return [
+  const cards: ReportStatCard[] = [
     {
       key: "total",
       title: "All payments",
@@ -596,6 +612,17 @@ export function getPaymentsReportStatCards(
       titleClassName: "text-rose-700 dark:text-rose-300",
     },
   ]
+  const group = summary.group_payments
+  if (group && group.batches > 0) {
+    cards.push({
+      key: "group_payments",
+      title: "Group payments",
+      text: formatCurrency(group.amount),
+      label: `${formatCount(group.batches)} company payment${group.batches === 1 ? "" : "s"} · ${formatCount(group.allocations)} room allocation${group.allocations === 1 ? "" : "s"}`,
+      titleClassName: "text-teal-700 dark:text-teal-300",
+    })
+  }
+  return cards
 }
 
 /** Amount per method (M-Pesa, cash, then any other method as "Other"). */
@@ -661,8 +688,8 @@ export function matchesPaymentsReportSearch(
 ) {
   const term = search.trim().toLowerCase()
   if (!term) return true
-  return [payment.booking_ref, payment.reference].some((value) =>
-    value?.toLowerCase().includes(term)
+  return [payment.booking_ref, payment.group_ref, payment.reference].some(
+    (value) => value?.toLowerCase().includes(term)
   )
 }
 

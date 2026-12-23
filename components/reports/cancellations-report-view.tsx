@@ -209,7 +209,7 @@ function CancellationsTable({ range }: { range: ReportDateRange }) {
         <SearchInput
           value={search}
           onChange={handleSearchChange}
-          placeholder="Search reference, guest or email"
+          placeholder="Search reference, group, company, guest or email"
           label="Search the cancellations report"
         />
       </div>
@@ -251,12 +251,25 @@ function CancellationsTable({ range }: { range: ReportDateRange }) {
             pagination.pageItems.map((booking) => (
               <TableRow key={booking.booking_id} className="h-14">
                 <TableCell className="px-4">
-                  <Link
-                    href={getBookingHref(booking.booking_id)}
-                    className="font-mono text-sm font-semibold text-foreground underline-offset-4 hover:text-brand-azure hover:underline"
-                  >
-                    {booking.reference}
-                  </Link>
+                  <div className="grid">
+                    <Link
+                      href={getBookingHref(booking.booking_id)}
+                      className="font-mono text-sm font-semibold text-foreground underline-offset-4 hover:text-brand-azure hover:underline"
+                    >
+                      {booking.reference}
+                    </Link>
+                    {booking.group_reference ? (
+                      <Link
+                        href={`/bookings/groups/${booking.group_id}`}
+                        className="text-xs font-normal text-brand-azure underline-offset-4 hover:underline"
+                      >
+                        Group {booking.group_reference}
+                        {booking.group_company_name
+                          ? ` · ${booking.group_company_name}`
+                          : ""}
+                      </Link>
+                    ) : null}
+                  </div>
                 </TableCell>
                 <TableCell className="px-4">
                   <div className="grid">
