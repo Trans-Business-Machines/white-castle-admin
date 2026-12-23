@@ -27,7 +27,6 @@ import {
   CURRENCIES,
   type CreateBookingValues,
 } from "@/lib/schemas/bookings"
-import { getRoomTypeLabel } from "@/lib/units"
 import type { ChildPolicy, Guest, Unit } from "@/lib/types"
 
 const selectClassName = `${inputClassName} w-full data-[size=default]:h-11`
@@ -332,39 +331,29 @@ export function CreateBookingFields({
             control={control}
             name="child_room_id"
             render={({ field }) => (
-              <Select
-                value={field.value || "none"}
-                onValueChange={(value) => {
-                  const next = value === "none" ? "" : value
-                  field.onChange(next)
-                  if (next) {
+              <RoomSelect
+                id="booking-child-room"
+                ref={field.ref}
+                value={field.value}
+                onChange={(value) => {
+                  field.onChange(value)
+                  if (value) {
                     setValue("child_room_children_6_to_12", 1)
                     clearErrors(["child_room_id", "child_room_children_6_to_12"])
                   }
                 }}
-                disabled={pending}
-              >
-                <SelectTrigger
-                  id="booking-child-room"
-                  ref={field.ref}
-                  onBlur={field.onBlur}
-                  aria-invalid={Boolean(errors.child_room_id)}
-                  aria-describedby={
-                    errors.child_room_id ? "booking-child-room-error" : undefined
-                  }
-                  className={selectClassName}
-                >
-                  <SelectValue placeholder="No separate room" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">No separate child room</SelectItem>
-                  {childRoomOptions.map((room) => (
-                    <SelectItem key={room.room_id} value={room.room_id}>
-                      Room {room.room_number} · {getRoomTypeLabel(room.room_type)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onBlur={field.onBlur}
+                rooms={childRoomOptions}
+                loading={rooms.isPending}
+                disabled={pending || rooms.isError}
+                invalid={Boolean(errors.child_room_id)}
+                describedBy={
+                  errors.child_room_id ? "booking-child-room-error" : undefined
+                }
+                className={selectClassName}
+                placeholder="No separate child room"
+                noneLabel="No separate child room"
+              />
             )}
           />
           <FieldError

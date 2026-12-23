@@ -44,6 +44,10 @@ interface RoomSelectProps {
   invalid?: boolean
   describedBy?: string
   className?: string
+  /** Trigger label when no room is selected. */
+  placeholder?: string
+  /** Optional first option that clears the selection (e.g. "No separate room"). */
+  noneLabel?: string
 }
 
 function getRoomLabel(room: Unit) {
@@ -68,6 +72,8 @@ export function RoomSelect({
   invalid,
   describedBy,
   className,
+  placeholder = "Choose a room",
+  noneLabel,
 }: RoomSelectProps) {
   const [open, setOpen] = useState(false)
   const selected = rooms?.find((room) => room.room_id === value)
@@ -99,7 +105,7 @@ export function RoomSelect({
               ? getRoomLabel(selected)
               : loading
                 ? "Loading rooms…"
-                : "Choose a room"}
+                : placeholder}
           </span>
           <ChevronsUpDown aria-hidden="true" className="ml-2 opacity-50" />
         </Button>
@@ -113,6 +119,19 @@ export function RoomSelect({
           <CommandList>
             <CommandEmpty>No room found.</CommandEmpty>
             <CommandGroup>
+              {noneLabel ? (
+                <CommandItem
+                  value="__none__"
+                  keywords={["none", "no room", noneLabel]}
+                  data-checked={!selected}
+                  onSelect={() => {
+                    onChange("")
+                    setOpen(false)
+                  }}
+                >
+                  <span className="truncate">{noneLabel}</span>
+                </CommandItem>
+              ) : null}
               {rooms?.map((room) => (
                 <CommandItem
                   key={room.room_id}
