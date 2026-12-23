@@ -10,10 +10,14 @@ const EMAIL_LIST_KEYS = new Set(["catering_email", "finance_email"])
 /** Keys that hold a number made of digits only, e.g. a paybill. */
 const DIGIT_KEYS = new Set(["mpesa_paybill"])
 
+/** Explicit keys that are positive whole numbers. */
+const COUNT_KEYS = new Set(["child_room_max_children"])
+
 export function getSettingInputKind(key: string): SettingInputKind {
   if (key.endsWith("_time")) return "time"
   if (key.endsWith("_percentage")) return "percentage"
   if (
+    COUNT_KEYS.has(key) ||
     key.endsWith("_hours") ||
     key.endsWith("_minutes") ||
     key.endsWith("_attempts")

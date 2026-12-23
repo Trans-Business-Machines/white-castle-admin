@@ -9,7 +9,7 @@ import {
   labelClassName,
 } from "@/components/bookings/booking-form-fields"
 import { GuestCombobox } from "@/components/bookings/guest-combobox"
-import { RoomSelect } from "@/components/bookings/room-select"
+import { isRoomBookable, RoomSelect } from "@/components/bookings/room-select"
 import { StayDatePicker } from "@/components/bookings/stay-date-picker"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -27,7 +27,8 @@ import {
   CURRENCIES,
   type CreateBookingValues,
 } from "@/lib/schemas/bookings"
-import type { Guest, Unit } from "@/lib/types"
+import { getRoomTypeLabel } from "@/lib/units"
+import type { ChildPolicy, Guest, Unit } from "@/lib/types"
 
 const selectClassName = `${inputClassName} w-full data-[size=default]:h-11`
 
@@ -87,6 +88,7 @@ interface CreateBookingFieldsProps {
   form: UseFormReturn<CreateBookingValues>
   rooms: Lookup<Unit>
   guests: Lookup<Guest>
+  childPolicy?: ChildPolicy
   /** Disables the popover pickers while the booking is saving. */
   pending: boolean
 }
@@ -99,14 +101,22 @@ export function CreateBookingFields({
   form,
   rooms,
   guests,
+  childPolicy,
   pending,
 }: CreateBookingFieldsProps) {
   const {
     control,
     register,
+    setValue,
+    clearErrors,
     formState: { errors },
   } = form
   const checkIn = useWatch({ control, name: "check_in_date" })
+  const selectedRoomId = useWatch({ control, name: "room_id" })
+  const selectedChildRoomId = useWatch({ control, name: "child_room_id" })
+  const childRoomOptions = (rooms.data ?? []).filter(
+    (room) => room.room_id !== selectedRoomId && isRoomBookable(room)
+  )
   const describe = (id: string, error: unknown) =>
     error ? `${id}-error` : undefined
 
@@ -266,7 +276,7 @@ export function CreateBookingFields({
 
         <Field
           id="booking-children-under-5"
-          label={<>Children under 5 <span className="font-normal text-muted-foreground normal-case">(free)</span></>}
+          label={<>Children 0–5 <span className="font-normal text-muted-foreground normal-case">(free, sharing)</span></>}
           error={errors.children_under_5?.message}
         >
           <Input
@@ -285,7 +295,7 @@ export function CreateBookingFields({
 
         <Field
           id="booking-children-6-12"
-          label={<>Children 6–12 <span className="font-normal text-muted-foreground normal-case">(50% of plan rate)</span></>}
+          label={<>Children 6–12 <span className="font-normal text-muted-foreground normal-case">(sharing — extra-person rate)</span></>}
           error={errors.children_6_to_12?.message}
         >
           <Input
@@ -304,10 +314,100 @@ export function CreateBookingFields({
       </div>
 
       <p className="text-sm text-muted-foreground">
-        The room rate includes the first adult. Each additional adult is
-        charged the room&apos;s flat extra-person rate and counts toward its
-        maximum adult occupancy.
+        The room rate includes the first adult. Extra adults and children
+        aged 6–12 sharing the room pay the flat extra-person rate; children
+        0–5 sharing are free. Maximum occupancy counts everyone sharing the
+        room.
       </p>
+
+      <div className="grid gap-4 rounded-xl border bg-muted/20 p-3.5 sm:grid-cols-2">
+        <div className="grid content-start gap-2">
+          <Label htmlFor="booking-child-room" className={labelClassName}>
+            Separate child room{" "}
+            <span className="font-normal tracking-normal text-muted-foreground normal-case">
+              (optional)
+            </span>
+          </Label>
+          <Controller
+            control={control}
+            name="child_room_id"
+            render={({ field }) => (
+              <Select
+                value={field.value || "none"}
+                onValueChange={(value) => {
+                  const next = value === "none" ? "" : value
+                  field.onChange(next)
+                  if (next) {
+                    setValue("child_room_children_6_to_12", 1)
+                    clearErrors(["child_room_id", "child_room_children_6_to_12"])
+                  }
+                }}
+                disabled={pending}
+              >
+                <SelectTrigger
+                  id="booking-child-room"
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  aria-invalid={Boolean(errors.child_room_id)}
+                  aria-describedby={
+                    errors.child_room_id ? "booking-child-room-error" : undefined
+                  }
+                  className={selectClassName}
+                >
+                  <SelectValue placeholder="No separate room" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">No separate child room</SelectItem>
+                  {childRoomOptions.map((room) => (
+                    <SelectItem key={room.room_id} value={room.room_id}>
+                      Room {room.room_number} · {getRoomTypeLabel(room.room_type)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+          <FieldError
+            id="booking-child-room-error"
+            message={errors.child_room_id?.message}
+          />
+        </div>
+
+        {selectedChildRoomId ? (
+          <Field
+            id="booking-child-room-children"
+            label={<>Children 6–12 in separate room</>}
+            error={errors.child_room_children_6_to_12?.message}
+          >
+            <Input
+              id="booking-child-room-children"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={childPolicy?.child_room_max_children ?? MAX_OCCUPANTS}
+              step={1}
+              className={inputClassName}
+              aria-invalid={Boolean(errors.child_room_children_6_to_12)}
+              aria-describedby={
+                errors.child_room_children_6_to_12
+                  ? "booking-child-room-children-error"
+                  : undefined
+              }
+              {...register("child_room_children_6_to_12", {
+                valueAsNumber: true,
+              })}
+            />
+          </Field>
+        ) : null}
+
+        <p className="text-xs text-muted-foreground sm:col-span-2">
+          Children aged 6–12 in a separate room are charged{" "}
+          {childPolicy?.child_room_rate_percentage ?? 50}% of that room&apos;s
+          plan rate per child, up to{" "}
+          {childPolicy?.child_room_max_children ?? 2} per room. Children 0–5
+          must share the parent&apos;s room.
+        </p>
+      </div>
 
       <div className="grid gap-2">
         <Label htmlFor="booking-meal-plan" className={labelClassName}>

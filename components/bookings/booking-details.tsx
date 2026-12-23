@@ -205,6 +205,9 @@ function BookingDetails({ bookingId }: { bookingId: string }) {
 
   const booking: Booking = query.data
   const room = units.data?.find((unit) => unit.room_id === booking.room_id)
+  const childRoom = booking.child_room_id
+    ? units.data?.find((unit) => unit.room_id === booking.child_room_id)
+    : undefined
   const status = booking.status.toLowerCase()
   const closureReason =
     status === "rejected"
@@ -335,6 +338,29 @@ function BookingDetails({ bookingId }: { bookingId: string }) {
                   )
                 }
               />
+              {booking.child_room_id ? (
+                <DetailItem
+                  icon={BedDouble}
+                  label="Separate child room"
+                  value={
+                    <>
+                      {childRoom
+                        ? `Room ${childRoom.room_number}`
+                        : `Room ${booking.child_room_number ?? "—"}`}
+                      <span className="ml-2 text-xs font-normal text-muted-foreground">
+                        {childRoom
+                          ? getRoomTypeLabel(childRoom.room_type)
+                          : booking.child_room_type
+                            ? getRoomTypeLabel(booking.child_room_type)
+                            : ""}
+                        {" · "}
+                        {booking.child_room_children_6_to_12 ?? 0} children aged
+                        6–12
+                      </span>
+                    </>
+                  }
+                />
+              ) : null}
               <DetailItem
                 icon={CalendarCheck}
                 label="Check-in"

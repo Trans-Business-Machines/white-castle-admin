@@ -9,6 +9,7 @@ import type {
   BookingQuotePayload,
   CancelBookingPayload,
   CheckInBookingPayload,
+  ChildPolicy,
   CreateBookingPayload,
   ExtendBookingPayload,
   ExtendBookingResponse,
@@ -35,6 +36,15 @@ export const bookingQueryKey = (bookingId: string) =>
   ["bookings", bookingId] as const
 export const bookingQuoteQueryKey = (payload: BookingQuotePayload | null) =>
   ["bookings", "quote", payload] as const
+export const childPolicyQueryKey = ["bookings", "child-policy"] as const
+
+/** GET /bookings/child-policy → configurable child-room pricing policy. */
+export async function fetchChildPolicy() {
+  const response = await axiosInstance.get<ChildPolicy>(
+    "/bookings/child-policy"
+  )
+  return response.data
+}
 
 // Under the bookings prefix so any booking change (create, cancel, check
 // out, delete) refreshes the kitchen's list too.

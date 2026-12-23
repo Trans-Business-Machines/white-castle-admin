@@ -81,6 +81,12 @@ export const createBookingSchema = z
       0,
       "Can't be negative."
     ),
+    child_room_id: z.string(),
+    child_room_children_6_to_12: occupantCount(
+      "children in the separate child room",
+      0,
+      "Can't be negative."
+    ),
     meal_plan: z.enum(mealPlanValues, { error: "Choose a meal plan." }),
     currency: z.enum(currencyValues, { error: "Choose a currency." }),
     special_requests: z
@@ -98,6 +104,22 @@ export const createBookingSchema = z
       path: ["check_out_date"],
     }
   )
+  .superRefine((values, ctx) => {
+    if (values.child_room_id && values.child_room_children_6_to_12 < 1) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Enter the number of children aged 6–12 in the separate room.",
+        path: ["child_room_children_6_to_12"],
+      })
+    }
+    if (values.child_room_id && values.child_room_id === values.room_id) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Choose a different room for the children.",
+        path: ["child_room_id"],
+      })
+    }
+  })
 
 export type CreateBookingValues = z.infer<typeof createBookingSchema>
 
@@ -117,6 +139,10 @@ export function toCreateBookingPayload(
     adults: values.adults,
     children_under_5: values.children_under_5,
     children_6_to_12: values.children_6_to_12,
+    child_room_id: values.child_room_id || null,
+    child_room_children_6_to_12: values.child_room_id
+      ? values.child_room_children_6_to_12
+      : 0,
     special_requests: values.special_requests.trim(),
     guest_name: guest.full_name,
     guest_email: guest.email ?? "",
@@ -142,15 +168,20 @@ export function toBookingQuotePayload(
     return null
   }
   if (
-    ![values.adults, values.children_under_5, values.children_6_to_12].every(
-      Number.isInteger
-    ) ||
+    ![
+      values.adults,
+      values.children_under_5,
+      values.children_6_to_12,
+      values.child_room_children_6_to_12,
+    ].every(Number.isInteger) ||
     values.adults < 1 ||
     values.children_under_5 < 0 ||
-    values.children_6_to_12 < 0
+    values.children_6_to_12 < 0 ||
+    values.child_room_children_6_to_12 < 0
   ) {
     return null
   }
+  if (values.child_room_id === values.room_id) return null
   return {
     room_id: values.room_id,
     check_in_date: toIsoDate(values.check_in_date),
@@ -158,6 +189,10 @@ export function toBookingQuotePayload(
     adults: values.adults,
     children_under_5: values.children_under_5,
     children_6_to_12: values.children_6_to_12,
+    child_room_id: values.child_room_id || null,
+    child_room_children_6_to_12: values.child_room_id
+      ? values.child_room_children_6_to_12
+      : 0,
     meal_plan: values.meal_plan,
     currency: values.currency,
   }
@@ -253,13 +288,12 @@ function countExtraChildren(values: {
 
 /**
  * Extra people joining a checked-in stay; at least one of them. Children
- * are asked for by age group like on a new booking, but the endpoint only
- * takes a single `add_children` count, so the two are summed on the way out.
+ * are sent by age group so 0–5 can stay free while 6–12 pay the flat rate.
  */
 export const extraPersonsSchema = z
   .object({
     adults: extraCount("adults"),
-    children_under_5: extraCount("children under 5"),
+    children_under_5: extraCount("children aged 0–5"),
     children_6_to_12: extraCount("children aged 6–12"),
   })
   .refine((values) => values.adults + countExtraChildren(values) > 0, {
@@ -275,6 +309,7 @@ export function toExtraPersonsPayload(
 ): ExtraPersonsPayload {
   return {
     add_adults: values.adults,
-    add_children: countExtraChildren(values),
+    add_children_under_5: values.children_under_5,
+    add_children_6_to_12: values.children_6_to_12,
   }
 }

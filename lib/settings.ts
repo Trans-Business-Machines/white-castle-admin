@@ -20,6 +20,8 @@ const SETTING_LABELS: Record<string, string> = {
   bb_cutoff_time: "Bed and breakfast cutoff time",
   cancellation_fee_percentage: "Cancellation fee percentage",
   catering_email: "Catering email",
+  child_room_max_children: "Max children per separate child room",
+  child_room_rate_percentage: "Child room rate (% of plan)",
   deposit_percentage: "Deposit percentage",
   extra_person_rate: "Extra person rate (standard rooms)",
   extra_person_rate_executive: "Extra person rate (executive rooms)",
@@ -72,8 +74,8 @@ export function formatSettingValue({ key, value }: MotelSetting) {
 const CATEGORIES = [
   {
     id: "payments",
-    title: "Payments",
-    summary: "Deposits, payment deadlines and how guests pay.",
+    title: "Payments & rates",
+    summary: "Deposits, payment deadlines and extra-person / child-room rates.",
     icon: Banknote,
   },
   {
@@ -130,6 +132,8 @@ const SETTING_CATEGORY: Record<string, CategoryId> = {
   mpesa_paybill: "payments",
   extra_person_rate: "payments",
   extra_person_rate_executive: "payments",
+  child_room_rate_percentage: "payments",
+  child_room_max_children: "payments",
   free_cancellation_hours: "cancellations",
   cancellation_fee_percentage: "cancellations",
   bb_cutoff_time: "breakfast",

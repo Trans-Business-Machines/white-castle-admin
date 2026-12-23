@@ -27,7 +27,9 @@ import {
 import {
   bookingQuoteQueryKey,
   bookingsQueryKey,
+  childPolicyQueryKey,
   createBooking,
+  fetchChildPolicy,
   quoteBooking,
 } from "@/lib/api/bookings"
 import { getApiErrorMessage } from "@/lib/api/errors"
@@ -58,6 +60,8 @@ const emptyValues: CreateBookingValues = {
   adults: 1,
   children_under_5: 0,
   children_6_to_12: 0,
+  child_room_id: "",
+  child_room_children_6_to_12: 1,
   meal_plan: DEFAULT_MEAL_PLAN,
   currency: DEFAULT_CURRENCY,
   special_requests: "",
@@ -137,6 +141,11 @@ function CreateBookingForm({ onDone }: { onDone: () => void }) {
 
   const rooms = useQuery({ queryKey: unitsQueryKey, queryFn: fetchUnits })
   const guests = useQuery({ queryKey: guestsQueryKey, queryFn: fetchGuests })
+  const childPolicy = useQuery({
+    queryKey: childPolicyQueryKey,
+    queryFn: fetchChildPolicy,
+    staleTime: 60_000,
+  })
 
   const form = useForm<CreateBookingValues>({
     resolver: zodResolver(createBookingSchema),
@@ -209,6 +218,7 @@ function CreateBookingForm({ onDone }: { onDone: () => void }) {
           form={form}
           rooms={rooms}
           guests={guests}
+          childPolicy={childPolicy.data}
           pending={mutation.isPending}
         />
 

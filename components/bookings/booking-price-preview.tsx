@@ -122,15 +122,27 @@ export function BookingPricePreview({
             ) : null}
             {quote.children_6_to_12 > 0 ? (
               <PriceLine
-                label={`Children 6–12 (${quote.children_6_to_12})`}
-                detail={`50% of plan rate × ${nightsLabel(quote.nights)}`}
-                value={formatAmount(quote.children_total, quote.currency)}
+                label={`Children 6–12 sharing (${quote.children_6_to_12})`}
+                detail={`${formatAmount(quote.extra_adult_rate_per_night, quote.currency)} × ${nightsLabel(quote.nights)}`}
+                value={formatAmount(
+                  quote.children_sharing_total,
+                  quote.currency
+                )}
               />
             ) : null}
             {quote.children_under_5 > 0 ? (
               <PriceLine
-                label={`Children under 5 (${quote.children_under_5})`}
+                label={`Children 0–5 sharing (${quote.children_under_5})`}
                 value="Free"
+              />
+            ) : null}
+            {quote.child_room_children_6_to_12 > 0 ? (
+              <PriceLine
+                label={`Separate child room — Room ${quote.child_room_number} (${quote.child_room_children_6_to_12} ${
+                  quote.child_room_children_6_to_12 === 1 ? "child" : "children"
+                })`}
+                detail={`${quote.child_room_rate_percentage}% of ${formatAmount(quote.child_room_plan_rate_per_night, quote.currency)} plan rate × ${nightsLabel(quote.nights)}`}
+                value={formatAmount(quote.child_room_total, quote.currency)}
               />
             ) : null}
           </dl>

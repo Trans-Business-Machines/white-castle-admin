@@ -164,13 +164,13 @@ function ExtraPersonsForm({
                   />
                   <CountField
                     id="extra-children-under-5"
-                    label="Children under 5"
+                    label="Children 0–5 (free)"
                     error={errors.children_under_5?.message}
                     {...register("children_under_5", { valueAsNumber: true })}
                   />
                   <CountField
                     id="extra-children-6-12"
-                    label="Children 6–12"
+                    label="Children 6–12 (extra-person rate)"
                     error={errors.children_6_to_12?.message}
                     {...register("children_6_to_12", { valueAsNumber: true })}
                   />
@@ -328,17 +328,21 @@ function ExtraPersonsSummary({
         },
         { label: "Children", value: String(extra.children) },
         {
-          label: "Rate per extra adult",
+          label: "Rate per extra person",
           value: `${formatAmount(extra.rate_per_extra_adult, currency)} / night`,
         },
         {
-          label: "Extra adult charge",
+          label: "Extra-person charge",
           value: (
             <>
               {formatAmount(extra.room_charge, currency)}
               <span className="block text-xs text-muted-foreground">
-                {extra.extra_adults > 1
-                  ? `${pluralize(extra.extra_adults, "adult", "adults")} × `
+                {extra.extra_adults + (extra.extra_children_6_to_12 ?? 0) > 1
+                  ? `${pluralize(
+                      extra.extra_adults + (extra.extra_children_6_to_12 ?? 0),
+                      "person",
+                      "people"
+                    )} × `
                   : ""}
                 {pluralizeNights(extra.nights)} ×{" "}
                 {formatAmount(extra.rate_per_extra_adult, currency)}

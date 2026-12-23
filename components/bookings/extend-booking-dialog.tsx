@@ -452,6 +452,17 @@ function ExtensionReview({
           label: "Meal plan",
           value: getMealPlanLabel((extra.meal_plan as string) ?? "room_only"),
         },
+        ...((extra.child_room_extra_charge ?? 0) > 0
+          ? [
+              {
+                label: "Separate child room",
+                value: formatAmount(
+                  extra.child_room_extra_charge ?? 0,
+                  currency
+                ),
+              },
+            ]
+          : []),
         {
           label: "Extension total",
           value: formatAmount(extra.total_extra_charge, currency),

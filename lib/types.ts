@@ -177,6 +177,8 @@ export interface CreateBookingPayload {
   adults: number
   children_under_5: number
   children_6_to_12: number
+  child_room_id: string | null
+  child_room_children_6_to_12: number
   special_requests: string
   guest_name: string
   guest_email: string
@@ -194,8 +196,16 @@ export interface BookingQuotePayload {
   adults: number
   children_under_5: number
   children_6_to_12: number
+  child_room_id: string | null
+  child_room_children_6_to_12: number
   meal_plan: MealPlan
   currency: BookingCurrency
+}
+
+/** Configurable child-room pricing policy from `GET /bookings/child-policy`. */
+export interface ChildPolicy {
+  child_room_rate_percentage: number
+  child_room_max_children: number
 }
 
 /** Price breakdown returned by `POST /bookings/quote`. */
@@ -217,11 +227,21 @@ export interface BookingQuote {
   plan_rate_per_night: number
   plan_total: number
   meal_plan_surcharge: number
+  children_sharing_total: number
   children_total: number
   extra_adults: number
   extra_adult_rate_per_night: number
   extra_adults_total: number
   extra_charges: number
+  child_room_id: string | null
+  child_room_number: string | null
+  child_room_type: string | null
+  child_room_max_children: number
+  child_room_children_6_to_12: number
+  child_room_rate_percentage: number
+  child_room_plan_rate_per_night: number
+  child_room_meal_plan_surcharge: number
+  child_room_total: number
   total_amount: number
   deposit_percentage: number
   deposit_amount: number
@@ -272,6 +292,8 @@ export interface BookingExtension {
   extra_nights: number
   plan_rate_per_night: number
   meal_plan: MealPlan | string
+  main_room_extra_charge?: number
+  child_room_extra_charge?: number
   total_extra_charge: number
   /** Whether the guest owes money for the extension. */
   payment_required: boolean
@@ -307,13 +329,20 @@ export interface ExtendBookingResponse extends BookingChangeResponse {
   extension: BookingExtension
 }
 
-/** What `PATCH /bookings/{id}/extra-persons` charged for the added adults. */
+/** What `PATCH /bookings/{id}/extra-persons` charged for the added people. */
 export interface BookingExtraPersons {
   previous_adults: number
   new_adults: number
+  previous_children_under_5?: number
+  new_children_under_5?: number
+  previous_children_6_to_12?: number
+  new_children_6_to_12?: number
   children: number
   extra_adults: number
-  /** Flat nightly surcharge per added adult (meal plan included). */
+  extra_children_under_5?: number
+  extra_children_6_to_12?: number
+  extra_children_charge?: number
+  /** Flat nightly surcharge per extra person (meal plan included). */
   rate_per_extra_adult: number
   /** Nights the surcharge applies to. */
   nights: number
@@ -338,8 +367,10 @@ export interface ExtraPersonsResponse extends BookingChangeResponse {
 export interface ExtraPersonsPayload {
   /** Adults joining the stay, on top of those already booked. */
   add_adults: number
-  /** Children joining the stay, on top of those already booked. */
-  add_children: number
+  /** Children 0–5 joining the stay (free when sharing). */
+  add_children_under_5: number
+  /** Children 6–12 joining the stay (flat extra-person rate). */
+  add_children_6_to_12: number
 }
 
 /** Body for `PATCH /bookings/{id}/reject`. */
@@ -376,8 +407,14 @@ export interface Booking {
   children: number
   children_under_5: number
   children_6_to_12: number
-  /** Charge for children_6_to_12 (50% of plan rate × nights). */
+  /** Charges for children: shared 6–12 extra-person charge + child room. */
   children_total: number
+  /** Separate child room linked to this booking, and how many 6–12 children. */
+  child_room_id?: string | null
+  child_room_children_6_to_12?: number
+  child_room_total?: number
+  child_room_number?: string | null
+  child_room_type?: string | null
   special_requests: string | null
   status: BookingStatus | string
   payment_status: string

@@ -307,7 +307,7 @@ export const BOOKINGS_REPORT_STAT_CARDS: ReadonlyArray<{
     key: "total_guests",
     title: "Guests",
     label: (summary) =>
-      `${formatStat(summary.total_children_under_5, formatCount)} under 5 · ${formatStat(summary.total_children_6_to_12, formatCount)} aged 6–12`,
+      `${formatStat(summary.total_children_under_5, formatCount)} aged 0–5 · ${formatStat(summary.total_children_6_to_12, formatCount)} aged 6–12`,
     titleClassName: "text-violet-700 dark:text-violet-300",
     format: formatCount,
   },

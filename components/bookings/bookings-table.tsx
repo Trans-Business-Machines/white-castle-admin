@@ -300,9 +300,19 @@ export function BookingsTable({
                   </div>
                 </TableCell>
                 <TableCell className="px-4">
-                  {roomNumbers.has(booking.room_id)
-                    ? `Room ${roomNumbers.get(booking.room_id)}`
-                    : "—"}
+                  {roomNumbers.has(booking.room_id) ? (
+                    <>
+                      Room {roomNumbers.get(booking.room_id)}
+                      {booking.child_room_id &&
+                      roomNumbers.has(booking.child_room_id) ? (
+                        <span className="block text-xs text-muted-foreground">
+                          Child room {roomNumbers.get(booking.child_room_id)}
+                        </span>
+                      ) : null}
+                    </>
+                  ) : (
+                    "—"
+                  )}
                 </TableCell>
                 <TableCell className="px-4">
                   {formatDate(booking.check_in_date)}
