@@ -743,12 +743,12 @@ export const SECTIONS: GuideSection[] = [
     blocks: [
       {
         type: "p",
-        text: "Settings holds the rules used by bookings, payments, guest emails and the meal lists. Values are grouped into Payments, Cancellations, Bed & breakfast, Notifications, Contact details, Security and General.",
+        text: "Settings holds the rules used by bookings, payments, guest emails and the meal lists. Values are grouped into Payments & rates, Cancellations, Bed & breakfast, Notifications, Contact details, Security and General.",
       },
       {
         type: "bullets",
         items: [
-          "**Payments:** deposit percentage, payment deadline, M-Pesa paybill and extra-person rates.",
+          "**Payments & rates:** deposit percentage, payment deadline, M-Pesa Buy Goods/Till number, extra-person and child-room rates.",
           "**Cancellations:** free cancellation window and cancellation fee percentage.",
           "**Bed & breakfast:** meal list cutoff time and the catering email.",
           "**Notifications:** where staff alerts are sent.",

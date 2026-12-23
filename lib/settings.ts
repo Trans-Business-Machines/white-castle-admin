@@ -29,7 +29,7 @@ const SETTING_LABELS: Record<string, string> = {
   free_cancellation_hours: "Free cancellation hours",
   lockout_minutes: "Lockout minutes",
   max_login_attempts: "Maximum login attempts",
-  mpesa_paybill: "M-Pesa paybill",
+  mpesa_till_number: "M-Pesa Buy Goods / Till number",
   payment_deadline_hours: "Payment deadline hours",
   staff_email: "Staff email",
   motel_phone: "Reservations phone",
@@ -129,7 +129,7 @@ type CategoryId = SettingCategory["id"]
 const SETTING_CATEGORY: Record<string, CategoryId> = {
   deposit_percentage: "payments",
   payment_deadline_hours: "payments",
-  mpesa_paybill: "payments",
+  mpesa_till_number: "payments",
   extra_person_rate: "payments",
   extra_person_rate_executive: "payments",
   child_room_rate_percentage: "payments",
