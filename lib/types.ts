@@ -102,7 +102,6 @@ export interface Guest {
   national_id: string | null
   id_type: string
   nationality: string | null
-  date_of_birth: string | null
   total_stays: number
   /** Null when the caller may not see lifetime spend. */
   total_spent: number | null

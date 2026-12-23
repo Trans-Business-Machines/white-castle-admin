@@ -40,7 +40,6 @@ const emptyValues: GuestValues = {
   id_type: DEFAULT_ID_TYPE,
   national_id: "",
   nationality: "",
-  date_of_birth: null,
   id_document: [],
 }
 

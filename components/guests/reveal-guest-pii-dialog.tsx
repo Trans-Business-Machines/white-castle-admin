@@ -96,14 +96,6 @@ export function RevealGuestPiiDialog({ guest, open, onOpenChange }: Props) {
                 {query.data.national_id || "—"}
               </dd>
             </div>
-            <div className="grid gap-1">
-              <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Date of birth
-              </dt>
-              <dd className="text-base text-foreground">
-                {query.data.date_of_birth || "—"}
-              </dd>
-            </div>
           </dl>
         )}
       </DialogContent>

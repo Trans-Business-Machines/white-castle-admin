@@ -4,11 +4,9 @@ import { useState } from "react"
 import Link from "next/link"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { cn } from "cn"
-import { differenceInYears, isValid, parseISO } from "date-fns"
 import {
   ArrowLeft,
   Ban,
-  Cake,
   Eye,
   FileImage,
   IdCard,
@@ -51,7 +49,6 @@ import {
 import { getUrlFileId } from "@/lib/download"
 import {
   formatCurrency,
-  formatDate,
   formatTimestamp,
   getInitials,
 } from "@/lib/format"
@@ -64,14 +61,6 @@ import { hasPermission } from "@/lib/roles"
 import type { Guest } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 import toast from "react-hot-toast"
-
-function formatBirthDate(value: string | null) {
-  if (!value) return "—"
-  const date = parseISO(value)
-  if (!isValid(date)) return "—"
-  const age = differenceInYears(new Date(), date)
-  return `${formatDate(date)} (${age} ${age === 1 ? "year" : "years"})`
-}
 
 function DetailItem({
   icon: Icon,
@@ -661,11 +650,6 @@ function GuestDetails({ guestId }: { guestId: string }) {
                 icon={Globe}
                 label="Nationality"
                 value={guest.nationality || "—"}
-              />
-              <DetailItem
-                icon={Cake}
-                label="Date of birth"
-                value={formatBirthDate(guest.date_of_birth)}
               />
             </dl>
           </CardContent>

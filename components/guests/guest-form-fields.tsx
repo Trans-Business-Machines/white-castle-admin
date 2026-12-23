@@ -1,7 +1,6 @@
 "use client"
 
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form"
-import { DateOfBirthPicker } from "@/components/guests/date-of-birth-picker"
 import { NationalityCombobox } from "@/components/guests/nationality-combobox"
 import { PhotoDropzone } from "@/components/units/photo-dropzone"
 import { Input } from "@/components/ui/input"
@@ -219,36 +218,6 @@ export function GuestFormFields({
           <FieldError
             id="guest-nationality-error"
             message={errors.nationality?.message}
-          />
-        </div>
-
-        {/* Date of birth */}
-        <div className="grid gap-2">
-          <Label htmlFor="guest-date-of-birth" className={labelClassName}>
-            Date of birth
-          </Label>
-          <Controller
-            control={control}
-            name="date_of_birth"
-            render={({ field }) => (
-              <DateOfBirthPicker
-                id="guest-date-of-birth"
-                ref={field.ref}
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                disabled={pending}
-                invalid={Boolean(errors.date_of_birth)}
-                describedBy={
-                  errors.date_of_birth ? "guest-date-of-birth-error" : undefined
-                }
-                className={inputClassName}
-              />
-            )}
-          />
-          <FieldError
-            id="guest-date-of-birth-error"
-            message={errors.date_of_birth?.message}
           />
         </div>
       </fieldset>

@@ -1,4 +1,3 @@
-import { format, isAfter, isValid, parseISO, startOfToday } from "date-fns"
 import { z } from "zod"
 import { nationalities } from "@/lib/data"
 import type { Guest } from "@/lib/types"
@@ -107,14 +106,6 @@ export const guestSchema = z.object({
       (value) => (nationalities as readonly string[]).includes(value),
       "Choose a nationality from the list."
     ),
-  date_of_birth: z
-    .date()
-    .nullable()
-    .refine((value) => Boolean(value), "Pick the guest's date of birth.")
-    .refine(
-      (value) => value === null || !isAfter(value, startOfToday()),
-      "Date of birth can't be in the future."
-    ),
   /**
    * Optional ID scan; uploaded to `/guests/{id}/id-document` once the
    * guest record is saved, so it isn't part of `toGuestPayload`.
@@ -143,20 +134,13 @@ export function toGuestPayload(values: GuestValues) {
     national_id: values.national_id.trim(),
     id_type: values.id_type,
     nationality: values.nationality,
-    date_of_birth: values.date_of_birth
-      ? format(values.date_of_birth, "yyyy-MM-dd")
-      : null,
   }
 }
 
 export type GuestPayload = ReturnType<typeof toGuestPayload>
 
-/**
- * Pre-fills the edit form from a guest record. The API stores the birth
- * date as "yyyy-MM-dd", so it is parsed back into a `Date` for the picker.
- */
+/** Pre-fills the edit form from a guest record. */
 export function toGuestFormValues(guest: Guest): GuestValues {
-  const dob = guest.date_of_birth ? parseISO(guest.date_of_birth) : null
   return {
     full_name: guest.full_name,
     email: guest.email ?? "",
@@ -168,7 +152,6 @@ export function toGuestFormValues(guest: Guest): GuestValues {
       : DEFAULT_ID_TYPE,
     national_id: guest.national_id ?? "",
     nationality: guest.nationality ?? "",
-    date_of_birth: dob && isValid(dob) ? dob : null,
     id_document: [],
   }
 }
