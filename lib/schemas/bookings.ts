@@ -2,6 +2,7 @@ import { format, isAfter, isBefore, parseISO, startOfToday } from "date-fns"
 import { z } from "zod"
 import type {
   BookingCurrency,
+  BookingQuotePayload,
   CancelBookingPayload,
   CreateBookingPayload,
   ExtendBookingPayload,
@@ -120,6 +121,43 @@ export function toCreateBookingPayload(
     guest_name: guest.full_name,
     guest_email: guest.email ?? "",
     guest_phone: guest.phone ?? "",
+    meal_plan: values.meal_plan,
+    currency: values.currency,
+  }
+}
+
+/**
+ * The price-preview subset of the form, or null until the room, dates and
+ * counts are valid enough to quote.
+ */
+export function toBookingQuotePayload(
+  values: CreateBookingValues
+): BookingQuotePayload | null {
+  if (
+    !values.room_id ||
+    !values.check_in_date ||
+    !values.check_out_date ||
+    !isAfter(values.check_out_date, values.check_in_date)
+  ) {
+    return null
+  }
+  if (
+    ![values.adults, values.children_under_5, values.children_6_to_12].every(
+      Number.isInteger
+    ) ||
+    values.adults < 1 ||
+    values.children_under_5 < 0 ||
+    values.children_6_to_12 < 0
+  ) {
+    return null
+  }
+  return {
+    room_id: values.room_id,
+    check_in_date: toIsoDate(values.check_in_date),
+    check_out_date: toIsoDate(values.check_out_date),
+    adults: values.adults,
+    children_under_5: values.children_under_5,
+    children_6_to_12: values.children_6_to_12,
     meal_plan: values.meal_plan,
     currency: values.currency,
   }

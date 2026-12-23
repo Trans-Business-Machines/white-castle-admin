@@ -186,6 +186,48 @@ export interface CreateBookingPayload {
   currency: BookingCurrency
 }
 
+/** Body `POST /bookings/quote` expects (no guest details, creates nothing). */
+export interface BookingQuotePayload {
+  room_id: string
+  check_in_date: string
+  check_out_date: string
+  adults: number
+  children_under_5: number
+  children_6_to_12: number
+  meal_plan: MealPlan
+  currency: BookingCurrency
+}
+
+/** Price breakdown returned by `POST /bookings/quote`. */
+export interface BookingQuote {
+  room_id: string
+  room_number: string
+  room_type: string
+  max_occupancy: number
+  check_in_date: string
+  check_out_date: string
+  nights: number
+  adults: number
+  children_under_5: number
+  children_6_to_12: number
+  children: number
+  meal_plan: MealPlan | string
+  currency: BookingCurrency | string
+  base_rate_per_night: number
+  plan_rate_per_night: number
+  plan_total: number
+  meal_plan_surcharge: number
+  children_total: number
+  extra_adults: number
+  extra_adult_rate_per_night: number
+  extra_adults_total: number
+  extra_charges: number
+  total_amount: number
+  deposit_percentage: number
+  deposit_amount: number
+  balance_amount: number
+}
+
 /** Body for `PATCH /bookings/{id}/checkin`. */
 export interface CheckInBookingPayload {
   /** The guest record being checked in. */

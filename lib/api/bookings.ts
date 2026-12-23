@@ -5,6 +5,8 @@ import type {
   BbList,
   Booking,
   BookingsOccupancyStats,
+  BookingQuote,
+  BookingQuotePayload,
   CancelBookingPayload,
   CheckInBookingPayload,
   CreateBookingPayload,
@@ -31,6 +33,8 @@ export const bookingLookupQueryKey = (reference: string) =>
   ["bookings", "lookup", reference] as const
 export const bookingQueryKey = (bookingId: string) =>
   ["bookings", bookingId] as const
+export const bookingQuoteQueryKey = (payload: BookingQuotePayload | null) =>
+  ["bookings", "quote", payload] as const
 
 // Under the bookings prefix so any booking change (create, cancel, check
 // out, delete) refreshes the kitchen's list too.
@@ -103,6 +107,15 @@ export async function fetchBookingsOccupancy(range: OccupancyRange) {
 export async function createBooking(payload: CreateBookingPayload) {
   const response = await axiosInstance.post<Booking>(
     "/bookings/create",
+    payload
+  )
+  return response.data
+}
+
+/** POST /bookings/quote → price breakdown without creating a booking. */
+export async function quoteBooking(payload: BookingQuotePayload) {
+  const response = await axiosInstance.post<BookingQuote>(
+    "/bookings/quote",
     payload
   )
   return response.data

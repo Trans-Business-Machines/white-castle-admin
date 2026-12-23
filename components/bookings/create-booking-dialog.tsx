@@ -11,6 +11,7 @@ import {
 import { Loader, Plus } from "lucide-react"
 import { useForm } from "react-hook-form"
 import toast from "react-hot-toast"
+import { BookingPricePreview } from "@/components/bookings/booking-price-preview"
 import { CreateBookingFields } from "@/components/bookings/create-booking-fields"
 import { Button } from "@/components/ui/button"
 import {
@@ -23,7 +24,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { bookingsQueryKey, createBooking } from "@/lib/api/bookings"
+import {
+  bookingQuoteQueryKey,
+  bookingsQueryKey,
+  createBooking,
+  quoteBooking,
+} from "@/lib/api/bookings"
 import { getApiErrorMessage } from "@/lib/api/errors"
 import { fetchGuestDetails, fetchGuests, guestsQueryKey } from "@/lib/api/guests"
 import { fetchUnits, unitsQueryKey } from "@/lib/api/units"
@@ -31,11 +37,12 @@ import {
   createBookingSchema,
   DEFAULT_MEAL_PLAN,
   DEFAULT_CURRENCY,
+  toBookingQuotePayload,
   toCreateBookingPayload,
   type CreateBookingValues,
 } from "@/lib/schemas/bookings"
 import { hasPermission } from "@/lib/roles"
-import type { Guest } from "@/lib/types"
+import type { BookingQuotePayload, Guest } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 
 const createBookingMutationKey = ["bookings", "create"] as const
@@ -140,6 +147,15 @@ function CreateBookingForm({ onDone }: { onDone: () => void }) {
     setError,
     formState: { errors },
   } = form
+  const watchedValues = form.watch()
+  const quotePayload = toBookingQuotePayload(watchedValues)
+  const quote = useQuery({
+    queryKey: bookingQuoteQueryKey(quotePayload),
+    queryFn: () => quoteBooking(quotePayload as BookingQuotePayload),
+    enabled: quotePayload !== null,
+    staleTime: 10_000,
+    retry: false,
+  })
 
   const mutation = useMutation({
     mutationKey: createBookingMutationKey,
@@ -194,6 +210,15 @@ function CreateBookingForm({ onDone }: { onDone: () => void }) {
           rooms={rooms}
           guests={guests}
           pending={mutation.isPending}
+        />
+
+        <BookingPricePreview
+          payload={quotePayload}
+          quote={quote.data}
+          isPending={quote.isPending}
+          isError={quote.isError}
+          error={quote.error}
+          onRetry={() => void quote.refetch()}
         />
 
         {errors.root ? (
