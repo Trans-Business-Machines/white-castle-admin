@@ -209,143 +209,146 @@ export function GroupBookingDetails({ groupId }: { groupId: string }) {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-iron/30 shadow-md">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold">Organizer</CardTitle>
-            <CardDescription>
-              Company contact for this group booking.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid gap-5">
-              <GroupDetailItem
-                icon={UserRound}
-                label="Contact person"
-                value={group.contact_name}
-              />
-              <GroupDetailItem
-                icon={Phone}
-                label="Phone"
-                value={
+      <Card className="border-iron/30 shadow-md">
+        <CardHeader>
+          <CardTitle className="text-lg font-bold">Organizer</CardTitle>
+          <CardDescription>
+            Company contact for this group booking.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <GroupDetailItem
+              icon={UserRound}
+              label="Contact person"
+              value={group.contact_name}
+            />
+            <GroupDetailItem
+              icon={Phone}
+              label="Phone"
+              value={
+                <a
+                  href={`tel:${group.contact_phone}`}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {group.contact_phone}
+                </a>
+              }
+            />
+            <GroupDetailItem
+              icon={Mail}
+              label="Email"
+              value={
+                group.contact_email ? (
                   <a
-                    href={`tel:${group.contact_phone}`}
+                    href={`mailto:${group.contact_email}`}
                     className="underline-offset-4 hover:underline"
                   >
-                    {group.contact_phone}
+                    {group.contact_email}
                   </a>
-                }
-              />
-              <GroupDetailItem
-                icon={Mail}
-                label="Email"
-                value={
-                  group.contact_email ? (
-                    <a
-                      href={`mailto:${group.contact_email}`}
-                      className="underline-offset-4 hover:underline"
-                    >
-                      {group.contact_email}
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  )
-                }
-              />
-              <GroupDetailItem
-                icon={CalendarDays}
-                label="Meal plan"
-                value={getMealPlanLabel(String(group.meal_plan))}
-              />
-              <GroupDetailItem
-                icon={Wallet}
-                label="Created"
-                value={
-                  <span>
-                    {formatTimestamp(group.created_at)}
-                    {group.created_by ? ` by ${group.created_by}` : ""}
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )
+              }
+            />
+            <GroupDetailItem
+              icon={CalendarDays}
+              label="Meal plan"
+              value={getMealPlanLabel(String(group.meal_plan))}
+            />
+            <GroupDetailItem
+              icon={Wallet}
+              label="Created"
+              value={
+                <span>
+                  {formatTimestamp(group.created_at)}
+                  {group.created_by ? ` by ${group.created_by}` : ""}
+                </span>
+              }
+            />
+            <GroupDetailItem
+              icon={NotebookPen}
+              label="Notes"
+              value={
+                group.special_requests?.trim() ? (
+                  <span className="whitespace-pre-line">
+                    {group.special_requests.trim()}
                   </span>
-                }
-              />
-              <GroupDetailItem
-                icon={NotebookPen}
-                label="Notes"
-                value={
-                  group.special_requests?.trim() ? (
-                    <span className="whitespace-pre-line">
-                      {group.special_requests.trim()}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">None</span>
-                  )
-                }
-              />
-            </dl>
-          </CardContent>
-        </Card>
+                ) : (
+                  <span className="text-muted-foreground">None</span>
+                )
+              }
+            />
+          </dl>
+        </CardContent>
+      </Card>
 
-        <Card className="border-iron/30 shadow-md">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold">Rooms</CardTitle>
-            <CardDescription>
-              Each linked room stays a normal booking for check-in, housekeeping,
-              extensions and reports.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className={tableHeadClassName}>Room</TableHead>
-                  <TableHead className={tableHeadClassName}>Guest</TableHead>
-                  <TableHead className={tableHeadClassName}>Guests</TableHead>
-                  <TableHead className={tableHeadClassName}>Total</TableHead>
-                  <TableHead className={tableHeadClassName}>Status</TableHead>
-                  <TableHead className={tableHeadClassName}>Payment</TableHead>
-                  <TableHead className={tableHeadClassName} />
+      <Card className="border-iron/30 shadow-md">
+        <CardHeader>
+          <CardTitle className="text-lg font-bold">Rooms</CardTitle>
+          <CardDescription>
+            Each linked room stays a normal booking for check-in, housekeeping,
+            extensions and reports.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className={tableHeadClassName}>Room</TableHead>
+                <TableHead className={tableHeadClassName}>Guest</TableHead>
+                <TableHead className={tableHeadClassName}>Guests</TableHead>
+                <TableHead className={tableHeadClassName}>Total</TableHead>
+                <TableHead className={tableHeadClassName}>Status</TableHead>
+                <TableHead className={tableHeadClassName}>Payment</TableHead>
+                <TableHead className={tableHeadClassName} />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {group.bookings.map((booking) => (
+                <TableRow key={booking.booking_id} className="h-14">
+                  <TableCell className="px-3 font-mono text-sm font-semibold">
+                    {booking.room_number ?? "—"}
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {booking.room_type
+                        ? getRoomTypeLabel(booking.room_type)
+                        : ""}
+                    </span>
+                  </TableCell>
+                  <TableCell className="px-3">
+                    <span className="font-medium">{booking.guest_name}</span>
+                    <span className="block font-mono text-xs text-muted-foreground">
+                      {booking.reference}
+                    </span>
+                  </TableCell>
+                  <TableCell className="px-3 text-sm">
+                    {booking.adults + booking.children}
+                  </TableCell>
+                  <TableCell className="px-3 font-mono text-sm">
+                    {formatAmount(booking.total_amount, currency)}
+                  </TableCell>
+                  <TableCell className="px-3">
+                    <BookingStatusBadge status={booking.status} />
+                  </TableCell>
+                  <TableCell className="px-3">
+                    <PaymentStatusBadge status={booking.payment_status} />
+                  </TableCell>
+                  <TableCell className="px-3 text-right">
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full"
+                    >
+                      <Link href={`/bookings/${booking.booking_id}`}>View</Link>
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {group.bookings.map((booking) => (
-                  <TableRow key={booking.booking_id} className="h-14">
-                    <TableCell className="px-3 font-mono text-sm font-semibold">
-                      {booking.room_number ?? "—"}
-                      <span className="block text-xs font-normal text-muted-foreground">
-                        {booking.room_type
-                          ? getRoomTypeLabel(booking.room_type)
-                          : ""}
-                      </span>
-                    </TableCell>
-                    <TableCell className="px-3">
-                      <span className="font-medium">{booking.guest_name}</span>
-                      <span className="block font-mono text-xs text-muted-foreground">
-                        {booking.reference}
-                      </span>
-                    </TableCell>
-                    <TableCell className="px-3 text-sm">
-                      {booking.adults + booking.children}
-                    </TableCell>
-                    <TableCell className="px-3 font-mono text-sm">
-                      {formatAmount(booking.total_amount, currency)}
-                    </TableCell>
-                    <TableCell className="px-3">
-                      <BookingStatusBadge status={booking.status} />
-                    </TableCell>
-                    <TableCell className="px-3">
-                      <PaymentStatusBadge status={booking.payment_status} />
-                    </TableCell>
-                    <TableCell className="px-3 text-right">
-                      <Button asChild size="sm" variant="outline" className="rounded-full">
-                        <Link href={`/bookings/${booking.booking_id}`}>View</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </div>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
       <Card className="border-iron/30 shadow-md">
         <CardContent className="pt-6">
