@@ -135,7 +135,7 @@ export function RoomSelect({
               {rooms?.map((room) => (
                 <CommandItem
                   key={room.room_id}
-                  value={room.room_id}
+                  value={room.room_number}
                   keywords={[
                     room.room_number,
                     getRoomTypeLabel(room.room_type),
